@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" width="360" height="420">
+  <!-- Tonari 原创桌宠静态占位图（MIT）：没有动作视频时显示 -->
+  <defs>
+    <linearGradient id="pfbBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c6e6ff"/>
+      <stop offset="1" stop-color="#7fb7ef"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <path d="M52 252 C 16 234 12 196 28 178 C 46 206 60 214 80 220 Z" fill="#8fc4f4"/>
+    <path d="M308 252 C 344 234 348 196 332 178 C 314 206 300 214 280 220 Z" fill="#8fc4f4"/>
+    <ellipse cx="180" cy="244" rx="128" ry="118" fill="url(#pfbBody)"/>
+    <ellipse cx="180" cy="294" rx="88" ry="56" fill="#f1f8ff" opacity="0.9"/>
+    <ellipse cx="140" cy="232" rx="13" ry="17" fill="#26334f"/>
+    <ellipse cx="220" cy="232" rx="13" ry="17" fill="#26334f"/>
+    <circle cx="144" cy="226" r="4.5" fill="#ffffff"/>
+    <circle cx="224" cy="226" r="4.5" fill="#ffffff"/>
+    <path d="M160 270 Q180 288 200 270" stroke="#26334f" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="108" cy="266" rx="16" ry="9" fill="#ffb8ca" opacity="0.8"/>
+    <ellipse cx="252" cy="266" rx="16" ry="9" fill="#ffb8ca" opacity="0.8"/>
+    <circle cx="292" cy="112" r="12" fill="#e3f2ff" stroke="#8fc4f4" stroke-width="3"/>
+    <circle cx="324" cy="76" r="8" fill="#e3f2ff" stroke="#8fc4f4" stroke-width="3"/>
+  </g>
+</svg>

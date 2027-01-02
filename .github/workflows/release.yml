@@ -1,0 +1,75 @@
+name: Release (Windows)
+
+# 打 tag（v0.34.0 …）或手动触发 → 在 Windows runner 上打包 nsis 安装包 + 免安装便携版，
+# 连同 .blockmap 与 SHA256SUMS.txt 一起上传到该 tag 的 GitHub Release。
+# 仓库里只放源码（约几 MB），130MB 的安装包只走 Releases（单附件上限 2GiB，不计仓库体积）。
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: |
+          npm ci --no-audit --no-fund
+          # Electron 45 的 npm 包不再自带 postinstall，二进制缺失时手动装一次
+          if [ ! -f node_modules/electron/dist/electron.exe ]; then
+            node node_modules/electron/install.js
+          fi
+
+      - name: Build installers (NSIS + portable)
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run build:win
+
+      - name: Checksums
+        run: |
+          cd desktop/dist
+          sha256sum *.exe > SHA256SUMS.txt
+          if ls *.blockmap >/dev/null 2>&1; then sha256sum *.blockmap >> SHA256SUMS.txt; fi
+          ls -lh *.exe SHA256SUMS.txt
+
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('nightly-{0}', github.run_number) }}
+        run: |
+          set -e
+          NOTES="RELEASE_NOTES_${TAG}.md"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            if [ -f "$NOTES" ]; then
+              gh release create "$TAG" --title "Tonari $TAG" --notes-file "$NOTES"
+            else
+              gh release create "$TAG" --title "Tonari $TAG" --generate-notes
+            fi
+          fi
+          FILES="desktop/dist/SHA256SUMS.txt"
+          for f in desktop/dist/*.exe desktop/dist/*.blockmap; do
+            if [ -f "$f" ]; then FILES="$FILES $f"; fi
+          done
+          gh release upload "$TAG" $FILES --clobber
+          echo "已上传到 Release: $TAG"

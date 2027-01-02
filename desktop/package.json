@@ -1,0 +1,118 @@
+{
+  "name": "pixel-classroom-desktop",
+  "version": "0.35.0",
+  "private": true,
+  "description": "Tonari 桌面端（Electron 壳 + 桌宠 + 内置本地桥接 + 伙伴区局域网房间）",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux",
+    "build:all": "electron-builder -mwml"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.pixelclassroom.workbench",
+    "productName": "Tonari",
+    "asar": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "migrate.js",
+      "node-bridge.js",
+      "party-server.js",
+      "context-menu.js",
+      "data-dir.js",
+      "mcp-demo-server.js",
+      "preload.js",
+      "pet-preload.js",
+      "pet.html",
+      "pet.js",
+      "png.js",
+      "clips/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../",
+        "to": "app",
+        "filter": [
+          "index.html",
+          "stage25d.html",
+          "js/**/*",
+          "css/**/*",
+          "assets/**/*",
+          "bridge/**/*",
+          "!**/__pycache__/**",
+          "!**/*.pyc",
+          "LICENSE"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Tonari-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Tonari",
+      "uninstallDisplayName": "Tonari ${version}",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "artifactName": "Tonari-Setup-${version}.exe",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "portable": {
+      "artifactName": "Tonari-Portable-${version}.exe"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.productivity",
+      "artifactName": "Tonari-${version}-${arch}.${ext}",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "artifactName": "Tonari-${version}-${arch}.${ext}",
+      "icon": "build/icon.png"
+    },
+    "electronDist": "node_modules/electron/dist"
+  },
+  "author": "Tonari contributors",
+  "license": "MIT"
+}

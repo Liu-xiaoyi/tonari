@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>桌宠 · 大肥鱼</title>
+<style>
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;user-select:none;-webkit-user-select:none;}
+  body{font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;}
+  #stage{position:absolute;left:0;top:0;width:100%;height:100%;}
+  /* 0.23.1：窗口基准改为 480×330（仍是 16:9 画面等比，高度不变）。
+     源视频 640×360：整帧高等比到 330px 时宽 586.67px（窗口宽的 122.222%），窗口水平居中显示帧 x 9.1%–90.9%，
+     覆盖动作视频的透明像素范围（最宽 work_deep_thought 15.6%–85.3%、special_whale_bubbles 18.8% 起）→
+     角色、思考气泡、鲸鱼特效都不会再被左右裁掉；小 / 中 / 大 / 特大 都是整只等比缩放。 */
+  .vid{
+    position:absolute;left:-11.111%;top:0;width:122.222%;height:100%;object-fit:fill;
+    opacity:0;transition:opacity .18s linear;pointer-events:none;
+  }
+  .vid.on{opacity:1;}
+  /* 没有动作视频（或加载失败）时的静态占位：desktop/pet-fallback.svg（原创） */
+  #petFallback{position:absolute;left:22%;top:9%;width:56%;height:83%;object-fit:contain;pointer-events:none;z-index:1;opacity:0;transition:opacity .2s ease;filter:drop-shadow(0 3px 0 rgba(20,16,36,.18));}
+  #petFallback.on{opacity:1;animation:fbFloat 3.6s ease-in-out infinite;}
+  #petFallback[data-state="work_deep_thought"],#petFallback[data-state="work_coding"],#petFallback[data-state="work_taking_notes"]{animation-duration:1.4s;}
+  @keyframes fbFloat{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-6px) scale(1.02);}}
+  /* 可点 / 可拖区：角色主体范围（帧 x≈170–470、y≈44–345 映射到窗口） */
+  #petHit{position:absolute;left:20%;right:20%;top:8%;bottom:3%;z-index:2;cursor:grab;}
+  #petHit.dragging{cursor:grabbing;}
+  #bubble{
+    position:absolute;left:16%;right:16%;top:1.2%;z-index:7;padding:6px 9px;
+    background:#fffaf2;color:#2a2434;border:2px solid #2a2434;border-radius:12px;
+    box-shadow:3px 3px 0 rgba(20,16,36,.28);
+    font-size:calc(11.5px * var(--k, 1));line-height:1.5;font-weight:600;text-align:center;word-break:break-word;
+    opacity:0;transform:translateY(5px) scale(.94);transform-origin:50% 100%;
+    transition:opacity .16s ease, transform .2s cubic-bezier(.2,1.5,.4,1);
+    pointer-events:none;max-height:calc(58px * var(--k, 1));overflow:hidden;
+  }
+  #bubble.show{opacity:1;transform:none;}
+  #bubble::after{
+    content:'';position:absolute;left:50%;bottom:-7px;width:10px;height:10px;margin-left:-5px;
+    background:#fffaf2;border-right:2px solid #2a2434;border-bottom:2px solid #2a2434;transform:rotate(45deg);
+  }
+  #zzz{position:absolute;left:62.5%;top:6%;z-index:4;pointer-events:none;}
+  #zzz[hidden]{display:none;}
+  #zzz i{position:absolute;font-style:normal;font-weight:800;color:#cfe0ff;text-shadow:1px 1px 0 #2a2a4a;opacity:0;animation:zzz 2.4s ease-out infinite;}
+  #zzz i:nth-child(1){font-size:11px;left:0;top:14px;animation-delay:0s;}
+  #zzz i:nth-child(2){font-size:14px;left:8px;top:4px;animation-delay:.8s;}
+  #zzz i:nth-child(3){font-size:18px;left:19px;top:-8px;animation-delay:1.6s;}
+  @keyframes zzz{0%{opacity:0;transform:translate(0,6px) scale(.7);}25%{opacity:1;}100%{opacity:0;transform:translate(8px,-16px) scale(1.15);}}
+  #fx{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:6;}
+  .p{position:absolute;left:50%;top:42%;font-weight:800;line-height:1;pointer-events:none;opacity:0;
+    text-shadow:1px 1px 0 rgba(20,16,36,.4);animation:popUp 1.05s cubic-bezier(.2,.7,.3,1) both;}
+  @keyframes popUp{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.4);}
+    20%{opacity:1;transform:translate(-50%,-50%) scale(1.12);}
+    100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)), calc(-50% + var(--dy,-54px))) scale(.9) rotate(var(--r,0deg));}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bubble" role="status" aria-live="polite"></div>
+  <div id="zzz" hidden><i>z</i><i>z</i><i>Z</i></div>
+  <img id="petFallback" src="pet-fallback.svg" alt="" hidden>
+  <video id="v0" class="vid" muted playsinline preload="auto" disablepictureinpicture></video>
+  <video id="v1" class="vid" muted playsinline preload="auto" disablepictureinpicture></video>
+  <div id="petHit" title="点一下 · 拖动换位置 · 双击打开工作台 · 右键更多"></div>
+  <div id="fx"></div>
+</div>
+<script src="pet.js"></script>
+</body>
+</html>

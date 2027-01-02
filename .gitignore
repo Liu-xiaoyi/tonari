@@ -1,0 +1,43 @@
+# ---- 依赖与构建产物（绝对不要进仓库：安装包 130MB+，GitHub 单文件上限 100MiB）----
+desktop/node_modules/
+desktop/dist/
+desktop/out/
+desktop/.cache/
+*.exe
+*.blockmap
+*.msi
+*.dmg
+*.AppImage
+
+# ---- 授权不明确的素材，不进仓库（见 assets/chars/README.md、desktop/clips/README.md）----
+# 1) AI 卡册立绘：版权不明，不进仓库（缺省自动用 _placeholder 原创占位图）；可自备同名 600x800 PNG 放入
+assets/chars/*.png
+# 2) 桌宠动作视频：仓库不附带；自备 640x360 透明 WebM 按同名放进 desktop/clips/（见该目录 README）
+desktop/clips/*.webm
+# 如果以后换成自有 / 可商用素材，删掉上面两行即可把它们纳入版本管理
+
+# ---- 本机数据 / 临时文件 ----
+.env
+.env.*
+*.local
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 测试与临时目录（每轮自建的 _p0XX 脚手架等）----
+_p0*/
+_p0[0-9][0-9]/
+_scratch/
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+dist/
+
+# ---- 编辑器 / 工具 ----
+.vscode/
+.idea/
+*.swp

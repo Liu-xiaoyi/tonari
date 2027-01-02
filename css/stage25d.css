@@ -1,0 +1,15 @@
+/* 0.21：2.5D 选角演出（真·全屏内嵌层） */
+#s25Mask{
+  position:fixed; inset:0; z-index:99999;
+  display:block; padding:0;
+  background:#05060d;
+  animation:s25MaskIn .18s ease both;
+}
+@keyframes s25MaskIn{from{opacity:0;}to{opacity:1;}}
+.s25-box{
+  width:100vw; height:100vh; height:100dvh;
+  border-radius:0; overflow:hidden;
+  border:0; box-shadow:none; background:#080a13;
+}
+#s25Frame{display:block; width:100%; height:100%; border:0; background:#080a13;}
+body.s25-lock{overflow:hidden;}

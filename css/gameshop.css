@@ -1,0 +1,153 @@
+/* =========================================================
+   玩法工坊（0.25）：#gsModal 工坊弹窗 + #gsPlay 自定义游戏全屏层
+   ========================================================= */
+.modal.gs-modal{z-index:104;}
+
+.gs-card{width:min(780px, 100%); max-height:92vh;}
+.gs-lead{margin:0 0 14px; font-size:12.5px; line-height:1.75; color:#5d5563;}
+.gs-lead b{color:#241f2c;}
+
+.gs-slots{display:flex; flex-direction:column; gap:10px; margin-bottom:12px;}
+.gs-slot{
+  display:flex; gap:12px; align-items:flex-start;
+  padding:12px 14px; border-radius:16px;
+  background:rgba(255,255,255,.62); border:1px solid rgba(110,86,52,.16);
+  box-shadow:0 6px 16px -14px rgba(60,40,20,.5);
+}
+.gs-slot.is-custom{
+  background:linear-gradient(180deg, rgba(255,246,226,.92), rgba(250,236,208,.86));
+  border-color:rgba(200,140,60,.42);
+}
+.gs-slot-ico{
+  flex:0 0 auto; width:42px; height:42px; border-radius:13px; display:grid; place-items:center;
+  font-size:21px; background:#1d1b2b; color:#ffe2a8;
+  box-shadow:0 8px 16px -8px rgba(20,16,40,.55);
+}
+.gs-slot-main{flex:1 1 auto; min-width:0;}
+.gs-slot-h{display:flex; align-items:center; flex-wrap:wrap; gap:8px;}
+.gs-slot-h b{font-family:var(--serif); font-size:16px; letter-spacing:.5px; color:#1f1a26;}
+.gs-chip{
+  display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:999px;
+  font-size:10.5px; font-weight:700; letter-spacing:.4px;
+  color:#6b5a3c; background:rgba(160,130,80,.14); border:1px solid rgba(160,130,80,.28);
+}
+.gs-chip.custom{color:#8a4a08; background:rgba(240,170,70,.2); border-color:rgba(200,130,40,.45);}
+.gs-slot-desc{margin:4px 0 3px; font-size:12px; line-height:1.55; color:#6b6270;}
+.gs-cur{margin:0 0 9px; font-size:11.5px; line-height:1.55; color:#5a5162;}
+.gs-cur b{color:#1f1a26; font-weight:700;}
+.gs-cur i{font-style:normal; color:#8a8090;}
+.gs-cur.default{color:#8a8090;}
+.gs-slot-acts{display:flex; flex-wrap:wrap; gap:7px;}
+
+.gs-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  height:31px; padding:0 13px; border-radius:999px; cursor:pointer;
+  font-size:12px; font-weight:600; letter-spacing:.2px; color:#3a313f;
+  background:rgba(80,60,40,.07); border:1px solid rgba(80,60,40,.14);
+  transition:background .15s, transform .12s, filter .15s;
+}
+.gs-btn:hover{background:rgba(80,60,40,.13);}
+.gs-btn:active{transform:translateY(1px);}
+.gs-btn.primary{color:#fff7e8; background:linear-gradient(135deg,#2a2540,#15131f); border-color:transparent; box-shadow:0 8px 16px -10px rgba(20,16,40,.7);}
+.gs-btn.primary:hover{filter:brightness(1.18);}
+.gs-btn.ghost{background:transparent; color:#6b6270;}
+.gs-btn:disabled{opacity:.5; cursor:default;}
+
+.gs-import{
+  margin:2px 0 12px; padding:13px 14px 14px; border-radius:16px;
+  background:rgba(255,255,255,.78); border:1px dashed rgba(150,110,60,.42);
+}
+.gs-import[hidden]{display:none !important;}
+.gs-imp-h{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;}
+.gs-imp-h b{font-size:13.5px; color:#241f2c;}
+.gs-imp-x{width:26px; height:26px; border-radius:50%; font-size:17px; line-height:1; color:#7a6e66; background:rgba(80,60,40,.08);}
+.gs-imp-x:hover{background:rgba(80,60,40,.16);}
+.gs-field{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
+.gs-field span{flex:0 0 auto; font-size:11.5px; color:#6b6270;}
+.gs-field input{
+  flex:1 1 auto; height:32px; padding:0 11px; border-radius:10px; font-size:12.5px; color:#241f2c;
+  background:#fffdf8; border:1px solid rgba(110,86,52,.26); outline:none;
+}
+.gs-field input:focus{border-color:#b98a4a; box-shadow:0 0 0 3px rgba(200,150,80,.16);}
+.gs-imp-ways{display:flex; flex-direction:column; gap:9px;}
+.gs-way{padding:9px 11px; border-radius:12px; background:rgba(246,239,227,.72); border:1px solid rgba(110,86,52,.14);}
+.gs-way-t{display:flex; align-items:baseline; gap:8px; margin-bottom:6px;}
+.gs-way-t b{font-size:12.5px; color:#241f2c;}
+.gs-way-t small{font-size:11px; color:#8a8090;}
+.gs-way-b{display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap;}
+.gs-way textarea{
+  flex:1 1 320px; min-height:70px; padding:8px 10px; border-radius:10px; resize:vertical;
+  font-family:Consolas,"Cascadia Code","Microsoft YaHei UI",monospace; font-size:11.5px; line-height:1.55; color:#241f2c;
+  background:#fffdf8; border:1px solid rgba(110,86,52,.26); outline:none;
+}
+.gs-way textarea:focus{border-color:#b98a4a; box-shadow:0 0 0 3px rgba(200,150,80,.16);}
+.gs-wslist{margin-top:8px; display:flex; flex-direction:column; gap:5px; max-height:170px; overflow:auto;}
+.gs-wslist[hidden]{display:none !important;}
+.gs-ws-item{
+  display:flex; align-items:center; gap:8px; width:100%; text-align:left;
+  padding:7px 10px; border-radius:10px; cursor:pointer;
+  background:rgba(255,255,255,.72); border:1px solid rgba(110,86,52,.16); color:#2a2530;
+}
+.gs-ws-item:hover{background:#fff; border-color:rgba(180,130,60,.5);}
+.gs-ws-item b{flex:1 1 auto; min-width:0; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.gs-ws-item small{flex:0 0 auto; font-size:10.5px; color:#8a8090;}
+.gs-ws-note{margin:0; padding:4px 2px; font-size:11.5px; color:#8a8090;}
+
+.gs-tip{margin:4px 0 0; font-size:11px; line-height:1.65; color:#8a8090;}
+
+/* ---------------- 自定义游戏全屏层 ---------------- */
+.gs-play{
+  position:fixed; inset:0; z-index:96; display:flex; flex-direction:column;
+  background:#080a12; color:#f3efe6;
+}
+.gs-play[hidden]{display:none !important;}
+.gs-bar{
+  flex:0 0 auto; height:46px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:0 12px 0 14px; background:rgba(14,16,28,.96);
+  border-bottom:1px solid rgba(255,220,160,.2);
+}
+.gs-bar-l{display:flex; align-items:center; gap:9px; min-width:0;}
+.gs-badge{
+  flex:0 0 auto; display:inline-flex; align-items:center; height:22px; padding:0 9px; border-radius:999px;
+  font-size:10.5px; font-weight:700; letter-spacing:.6px; color:#2a1c06;
+  background:linear-gradient(135deg,#ffd98f,#f0b45c);
+}
+.gs-bar-l b{font-size:13.5px; letter-spacing:.4px; color:#fff3dc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.gs-bar-l i{font-style:normal; font-size:11px; color:rgba(255,238,210,.52); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.gs-bar-r{flex:0 0 auto; display:flex; align-items:center; gap:7px;}
+.gs-bbtn{
+  height:29px; padding:0 12px; border-radius:999px; cursor:pointer;
+  font-size:11.5px; font-weight:600; color:#ffe9c8;
+  background:rgba(255,235,200,.08); border:1px solid rgba(255,225,180,.28);
+  transition:background .15s;
+}
+.gs-bbtn:hover{background:rgba(255,235,200,.18);}
+.gs-bbtn.primary{color:#231a0c; background:linear-gradient(180deg,#f7dca6,#e3b76f); border-color:rgba(255,236,200,.85);}
+.gs-bbtn.primary:hover{filter:brightness(1.06); background:linear-gradient(180deg,#f7dca6,#e3b76f);}
+.gs-frame{flex:1 1 auto; width:100%; min-height:0; border:0; background:#000; display:block;}
+
+@media (max-width:640px){
+  .gs-slot{flex-direction:column;}
+  .gs-bar{height:auto; min-height:44px; flex-wrap:wrap; padding:6px 10px;}
+  .gs-bar-l i{display:none;}
+}
+
+/* 0.26：本地分享面板 */
+.gs-share{
+  margin:2px 0 12px; padding:13px 14px 14px; border-radius:16px;
+  background:linear-gradient(180deg, rgba(255,249,236,.94), rgba(250,240,220,.9));
+  border:1px dashed rgba(190,140,60,.5);
+}
+.gs-share[hidden]{display:none !important;}
+.gs-share-lead{margin:0 0 7px; font-size:12px; line-height:1.65; color:#5d5563;}
+.gs-share-ways{margin:0 0 10px; padding-left:18px; display:flex; flex-direction:column; gap:4px; font-size:11.5px; line-height:1.6; color:#5a5162;}
+.gs-share-ways b{color:#241f2c;}
+.gs-share-ways code{font-family:Consolas,"Cascadia Code",monospace; font-size:10.5px; padding:1px 4px; border-radius:4px; background:rgba(80,60,40,.1);}
+.gs-share-acts{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
+.gs-share-meta{font-size:11px; color:#8a8090;}
+.gs-share-code{
+  width:100%; box-sizing:border-box; padding:8px 10px; border-radius:10px; resize:vertical;
+  font-family:Consolas,"Cascadia Code","Microsoft YaHei UI",monospace; font-size:10.5px; line-height:1.5; color:#3a3440;
+  background:#fffdf8; border:1px solid rgba(110,86,52,.24); outline:none; word-break:break-all;
+}
+.gs-share-code:focus{border-color:#b98a4a; box-shadow:0 0 0 3px rgba(200,150,80,.16);}

@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tonari · 你的桌边 AI 搭子</title>
+<meta name="description" content="Tonari · 你的桌边 AI 搭子：AI 卡册 + Agent 工作台 + 游戏工坊 + 局域网伙伴区。高清立绘卡牌，点击互动；接入自己的 API 让 AI 干活，等待时走进千核市——在四位 AI 的脑子里扮演 TA、搜证、推理，破四桩案子，拼出同一张沙盘的真相。">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/workbench.css">
+<link rel="stylesheet" href="css/mind.css">
+<link rel="stylesheet" href="css/packs.css">
+<link rel="stylesheet" href="css/plugins.css">
+<link rel="stylesheet" href="css/town.css">
+<link rel="stylesheet" href="css/duel.css">
+<link rel="stylesheet" href="css/city.css">
+<link rel="stylesheet" href="css/agent.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/stage25d.css">
+<link rel="stylesheet" href="css/gameshop.css">
+<link rel="stylesheet" href="css/party.css">
+<link rel="icon" href="assets/favicon.ico">
+</head>
+<body>
+
+<!-- 氛围背景 -->
+<div class="bg" aria-hidden="true">
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="orb orb-c"></div>
+  <div class="stars"></div>
+  <div class="grain"></div>
+</div>
+
+<!-- 顶栏 -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">✦</span>
+    <div class="brand-text">
+      <h1>Tonari</h1>
+      <span>YOUR DESK-SIDE AI · DECK · WORKBENCH · PARTY</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="counter" aria-live="polite"><b id="curNo">01</b><i>/</i><span id="totalNo">10</span></span>
+    <span class="top-sep" aria-hidden="true"></span>
+    <button class="pill primary" id="workBtn" type="button" title="工作台：让 AI 真的动手干活（读写文件 / 跑命令 / 查网页）">▸ 工作台</button>
+    <button class="pill town-entry" id="townBtn" type="button" title="千核市：明天见 + 第 1 天之后 —— 你是第五家店收件铺的掌柜">🌇 千核市</button>
+    <span class="top-sep" aria-hidden="true"></span>
+    <div class="top-icons" role="group" aria-label="工具">
+      <button class="icon-btn" id="s25Btn" type="button" title="2.5D 选角演出：立绘跟随当前封面（换过封面就用新封面）" aria-label="2.5D 选角演出">✦</button>
+      <button class="icon-btn" id="packBtn" type="button" title="协作卡包：把 2–4 位 AI 组成班组，让它们接力干活" aria-label="协作卡包">🎴</button>
+      <button class="icon-btn" id="plugBtn" type="button" title="插件中心：用一段 JS 自由创建插件" aria-label="插件中心">🧩<b class="cnt" id="plugCount" hidden>0</b></button>
+      <button class="ghost-btn" id="profileBtn" type="button" title="档案：默认档案（点开管理 / 切换档案，数据相互隔离）"><span aria-hidden="true">👤</span><span id="profileName">默认档案</span></button>
+      <div class="more-wrap">
+        <button class="icon-btn" id="moreBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="更多" title="更多：异档 · 音效 · 轮播 · 玩法">⋯</button>
+        <div class="more-pop" id="morePop" role="menu" aria-label="更多设置" hidden>
+          <p class="more-h">更多</p>
+          <div class="more-sec" id="langSec">
+            <div class="more-sec-h">
+              <span class="mr-ic">🌐</span><span class="mr-tx">界面语言</span>
+              <span class="lang-seg" id="langSegTop" role="group" aria-label="界面语言">
+                <button type="button" data-lang-set="zh" title="简体中文">中</button>
+                <button type="button" data-lang-set="en" title="English">EN</button>
+                <button type="button" data-lang-set="ja" title="日本語">日本語</button>
+              </span>
+            </div>
+          </div>
+          <div class="more-sep"></div>
+          <button class="more-row" id="archiveBtn" type="button" role="menuitem" title="四家店里不对劲的地方">
+            <span class="mr-ic">◇</span><span class="mr-tx">异档</span><b class="mr-val"><span id="clueCount">0</span> / 5</b>
+          </button>
+          <div class="more-sep"></div>
+          <div class="more-sec" id="soundSec">
+            <div class="more-sec-h">
+              <span class="mr-ic">♪</span><span class="mr-tx">音效</span>
+              <button class="auto-switch" id="soundBtn" type="button" aria-pressed="true">开</button>
+            </div>
+          </div>
+          <div class="more-sec" id="autoSec">
+            <div class="more-sec-h">
+              <span class="mr-ic">⟳</span><span class="mr-tx">自动轮播</span>
+              <button class="auto-switch" id="autoSw" type="button" aria-pressed="true">开</button>
+            </div>
+            <p class="auto-pop-tip">停止操作后，每隔一段时间自动翻到下一张卡</p>
+            <div class="auto-speed">
+              <span>间隔</span>
+              <input type="range" id="autoSpeed" min="2" max="20" step="1" value="5" aria-label="轮播间隔秒数">
+              <b id="autoSpeedVal">5 秒</b>
+            </div>
+            <div class="auto-chips" id="autoChips">
+              <button type="button" data-sec="2">2 秒</button>
+              <button type="button" data-sec="3">3 秒</button>
+              <button type="button" data-sec="5">5 秒</button>
+              <button type="button" data-sec="8">8 秒</button>
+              <button type="button" data-sec="12">12 秒</button>
+              <button type="button" data-sec="20">20 秒</button>
+            </div>
+          </div>
+          <div class="more-sep"></div>
+          <button class="more-row" id="gameShopBtn" type="button" role="menuitem" title="玩法工坊：默认自带的游戏都保留，也可以把你自己的网页小游戏换到游戏的位置上"><span class="mr-ic">🎮</span><span class="mr-tx">玩法工坊</span><span class="mr-val">换游戏 ↗</span></button>
+          <button class="more-row" id="helpBtn" type="button" role="menuitem"><span class="mr-ic">?</span><span class="mr-tx">玩法说明</span><span class="mr-val">↗</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 卡牌舞台 -->
+<main class="stage" id="stage" aria-label="角色卡牌舞台">
+  <div class="deck" id="deck"></div>
+  <button class="nav prev" id="prevBtn" type="button" aria-label="上一张">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <button class="nav next" id="nextBtn" type="button" aria-label="下一张">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</main>
+
+<!-- 底部头像轨道 -->
+<footer class="footer">
+  <nav class="rail" id="rail" aria-label="角色列表"></nav>
+  <p class="hint"><span>拖拽 / 滚轮 / ← → 切换</span><i>·</i><span>点击立绘互动</span><i>·</i><span>上滑卡牌抽进卡包</span></p>
+</footer>
+
+<!-- 玩法弹窗 -->
+<div class="modal" id="helpModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <button class="modal-x" id="helpClose" type="button" aria-label="关闭">×</button>
+    <p class="modal-kicker">HOW TO PLAY</p>
+    <h2 id="helpTitle">卡册是门面，工作台是正事</h2>
+    <ul class="help-list">
+      <li>
+        <span class="hi">🛟</span>
+        <div><b>遇到问题？先在工作台里问 AI</b><p>接上 API 之后，它不只是聊天——能<strong>读工作区文件、打开设置、跑检查、改文件、看报错</strong>，<strong>大部分使用问题直接跟它说就能解决</strong>（比如「接口报 401，帮我看看哪里填错了」「怎么让同学加入伙伴区」）。它自己还没接通、或软件打不开时，看仓库里的 <code>API_GUIDE.md</code>（新手安装 + 各家 API 申请步骤 + 报错对照表），或到 GitHub 的 Issues 提问题（别带 API Key）。</p></div>
+      </li>
+      <li>
+        <span class="hi">📱</span>
+        <div><b>伙伴区搬进工作台 + 手机扫码传文件 + 伙伴文件拖给 AI（0.30）</b><p>伙伴区不再藏在「⋯ 更多」里：<strong>工作台顶栏 → 👥 伙伴区</strong>，以<strong>右侧停靠栏</strong>打开（不挡左边的 AI 对话和输入框），关掉工作台或点 × 才收起，房间本身照常连着。房主房间里新增 <strong>📱 手机扫码传文件</strong>：同一 Wi-Fi 下用手机相机 / 微信扫一下二维码，打开一个网页（不用装 App、不用输密码），点「拍照」或「选文件」就能把手机里的照片 / 文档传到房间，还能顺手发一句话；二维码随时可换新或收起。房间文件列表里每个文件现在都能<strong>按住拖到左边 AI 输入框</strong>（或点「交给 AI」）：图片 / 文本 / 代码文件直接变成附件交给模型；PDF、Office、压缩包等会先存进工作区 <code>伙伴文件/房间名/</code> 再作为工作区附件（AI 可用 read_pdf 等工具读取）。顺手修好「创建房间失败：No handler registered for 'party:hostStart'」——那是桌面端从旧版启动后页面被刷新，主进程还是旧的，现在会明确提示「完全退出后重开」。</p></div>
+      </li>
+      <li>
+        <span class="hi">↔</span>
+        <div><b>翻卡牌、戳立绘（每天有限额）</b><p>不操作时自动轮播：点顶栏「⋯ 更多」里的自动轮播可开关，还能调速度（2–20 秒一翻）。拖着滚也顺，滚轮、方向键、点头像都能切。点立绘看她们开心、害羞、嗔怒、赌气。每张卡都能「换封面」——本机选一张图当卡面，原立绘保留，随时「还原默认」。好感每天有限额：<strong>戳立绘最多 +1</strong>；去工作台和 TA 说上话后，当天上限提到 <strong>4</strong>。</p></div>
+      </li>
+      <li>
+        <span class="hi">▸</span>
+        <div><b>工作台：能动手干活的 AI 助手（Agent），每个 AI 各接各的 API</b><p>点右上角「工作台」。在「接口设置」里<strong>给每个角色分别填它自己的</strong>接口：支持 OpenAI 兼容（DeepSeek / OpenAI / Grok / 通义 / 智谱 / Kimi / 硅基流动 / OpenRouter / Ollama）、Anthropic Claude、Google Gemini 三种协议；「思考强度」低 / 高 / 最高会按服务商映射成对应参数。只配了谁的，谁才接通，其余走离线人格。接通后它就是<strong>真 Agent</strong>：多步调用工具——读写工作区文件、改代码、执行命令、抓网页、搜索、跑 JS、列待办；点右上角「🗂 工作区」可查看 / 下载它写的文件，或运行 <code>python bridge/agent_bridge.py --root "项目文件夹"</code> 连接本地桥接后<strong>直接操作电脑上的真实文件夹并解锁 shell</strong>（双击 file:// 打开时用浏览器本地虚拟盘兜底）。回复以 Markdown 渲染（表格 / 代码块 / 列表 / 加粗）；写出的网页 / 文本 / 图片不用下载——点工具卡片上的「▶ 运行 / ▭ 预览」就在右侧栏直接打开运行（0.14）。右上角「设置」可换对话背景、调字号、改单轮步数上限、备份存档。</p></div>
+      </li>
+      <li>
+        <span class="hi">🎴</span>
+        <div><b>协作卡包：2–4 位 AI 组成班组，接力干活</b><p>点顶栏「🎴 卡包」→「抽卡组新包」，回到卡册把卡牌<strong>向上滑</strong>（或点「从名单选」）抽出来，集齐后点「组成卡包」，星光一闪就成包。保存后直接进工作台：把卡包里的卡<strong>拖到输入框</strong> = 换 TA 接话；<strong>拖到某条回复上</strong> = 让 TA 接着上一位的结果继续做（接力）。比如 DeepSeek 写完初稿，把 GLM 拖到它的回复上，GLM 就接着改。卡包保存在本机，随时可以从「🎴 卡包」里重新打开。</p></div>
+      </li>
+      <li>
+        <span class="hi">🧩</span>
+        <div><b>插件：用一段 JS 自由创建</b><p>顶栏「🧩 插件」→「工坊」里写一段 JS，用 ctx 注册<strong>斜杠命令</strong>（输入框敲 /）、<strong>发送前钩子</strong>、顶栏按钮、右侧面板、定时器、配置项；保存即热生效，停用或出错自动回滚、不留残余。也能导入 / 导出 <code>.wbplug.js</code> 分享给别人。</p></div>
+      </li>
+      <li>
+        <span class="hi">🌇</span>
+        <div><b>千核市 · 明天见（0.9 垂直切片）</b><p>点顶栏「🌇 明天见」：你在千核市第五家店当收件铺掌柜。一天只有<strong>四醒</strong>（晨 / 午 / 暮 / 夜），可以去<strong>算力食堂帮工</strong>、<strong>看店收件</strong>、<strong>四处走走</strong>、<strong>串门</strong>或<strong>歇一歇</strong>；给铺子起个名字，街坊会喊它。前三天先走一遍「日常 → 失物 → 第 3 夜教学小对账」的闭环：用底牌、证物、立场牌驳回「收尾」要核销的条目，最后翻到账本第 1025 页，回答那句「明天还来吗？」。存档独立（<code>ai-town-v1</code>），随时「回卡册」。</p></div>
+      </li>
+      <li>
+        <span class="hi">🕵</span>
+        <div><b>等回复时，进入千核市查案</b><p>发完消息等回复时，点「进去看看」，或点卡面「进入 TA 的脑子」：你会落到千核市沙盘上的一位 AI 脑子里——<strong>暂时成为 TA</strong>，点场景里发亮的地方搜证，再打开「推理板」：对质证词、称米、比对文本、推演网格、读灯语，三步推理结掉一桩案子。DeepSeek 食堂、Claude 出版社、GPT 矿洞、Grok 夜市，各有一桩案子。</p></div>
+      </li>
+      <li>
+        <span class="hi">◇</span>
+        <div><b>它们好像有点不对劲</b><p>四桩案子看上去毫无关系，细节却押韵：同一个「第 0 天」、同一只黑猫、同一个没有影子的人。结掉两桩、三桩，顶栏「异档」会自己多出线索；集齐四枚印章后，沙盘会变——终案在最后一页等你。</p></div>
+      </li>
+      <li>
+        <span class="hi">✨</span>
+        <div><b>卡牌 2.5D 动态 + 完整三章 / 变体 / 沙盒（0.21）</b><p>卡册每张卡都有 <strong>2.5D 动态</strong>：呼吸浮动、光扫、光晕；鼠标移到当前卡附近会跟着倾斜，立绘 / 文字 / 角标分层视差（设置里保持系统「减少动态效果」时关闭）。「第 1 天之后」补齐<strong>第二章《长大》</strong>（第二环 6 块公共建筑、外来者访客、钟楼第 100 天章末）、<strong>第三章《当家》</strong>（第三环 4 块梦想建筑、大型合议审计、自己当家 / 登记标准节点）与<strong>无尽沙盒</strong>（四季、节日、城市性格）；E1 / E2 / E4 / E5 结局各有变体开局与目标；十位街坊有 2 级 / 3 级后日谈与市长小剧场；城门登记处可接新居民。账本新增<strong>每日小对账</strong>与<strong>账塔 100 层</strong>。</p></div>
+      </li>
+      <li>
+        <span class="hi">👤</span>
+        <div><b>档案 / 定时任务 / 子 Agent 并行（0.19）</b><p>顶栏「👤 档案名」或 设置 → 档案：把对话、密钥、设置、虚拟工作区、插件、MCP 配置按场景整套分开存（可新建 / 复制 / 切换 / 改名 / 删除 / 导出导入 JSON，新档案从空白开始）。设置 → <strong>定时任务</strong>：每天 / 每周 / 每隔 N 分钟自动给 AI 发一条提示词并通知结果（只在工作台开着时触发，桌面端最小化到托盘仍有效）。Agent 新增 <code>dispatch_subagent</code>：1–4 个互不依赖的子任务同时交给子 Agent 去干再汇总。桌宠各档大小现在按比例缩放、全身完整显示。</p></div>
+      </li>
+      <li>
+        <span class="hi">🔌</span>
+        <div><b>MCP 连接器 / 文件快照 / 真沙箱（0.18）</b><p>设置里新增 <strong>MCP</strong> 页：把外部 MCP 工具服务器（文件系统、浏览器、数据库……）以子进程方式接进来，工具自动变成 Agent 能调用的 <code>mcp__服务器__工具</code>，自带一键示例服务器（回显 / 求和 / 倒序 / 本机时间）可以先试玩。<strong>文件快照与回滚</strong>：AI 写 / 改 / 删 / 移动文件或跑命令前自动存快照，「🗂 工作区」弹窗里可立即快照、点两次回滚；Agent 也会用 <code>snapshot_workspace</code> / <code>rollback_snapshot</code> 自己做撤销。插件改在独立 <strong>sandbox iframe（不透明源 + CSP）</strong> 里运行，通过 postMessage RPC 通信：读不到页面 DOM / localStorage / API Key，<code>eval</code> 被拦，联网需声明权限且不能碰本机回环。</p></div>
+      </li>
+      <li>
+        <span class="hi">🧷</span>
+        <div><b>拖放 / 限流 / 安全（0.17）</b><p>文件或<strong>文件夹</strong>可以直接拖进工作台（文件夹会递归读取为目录附件）；也能拖进「🗂 工作区」导入当前目录。接口 429 / 5xx / 断网会自动指数退避重试并显示倒计时（尊重 Retry-After），重试耗尽可在别处配了接口时<strong>自动降级</strong>继续；长对话旧消息自动压成摘要，长任务运行中自动存断点，刷新后标「上次中断 · ▶ 继续」。桥接会拦截危险命令（格式化 / 关机 / 删根目录 / 下载即执行）与工作区外路径，并在「设置 → 数据与安全」留有工具审计日志；插件禁止直读 localStorage / API Key / window / LLM（0.18 起升级为沙箱 iframe 隔离）。</p></div>
+      </li>
+      <li>
+        <span class="hi">🖥</span>
+        <div><b>桌面端与桌宠（0.15）</b><p>双击项目根目录的 <code>启动桌面端.bat</code> 打开 Electron 桌面版：自动带本地桥接、系统托盘、全局快捷键（Ctrl+Alt+W）、开机自启、系统通知，还有一只透明置顶的 <strong>桌宠 · 大肥鱼</strong>（0.16 换新：透明动作视频自备，待机呼吸 / 打盹 / 拖动 / 思考 / 写码 / 点击反应 / 回复开心；单击互动 / 拖动换位置 / 双击叫出工作台 / 右键菜单；AI 干活时切到工作动作，回复好时气泡念出回复摘要；右键或设置里可让大肥鱼用已配置的模型现想一句话）。纯网页版仍然可用。设置（⚙）里新增<strong>主题：深色 / 浅色 / 跟随系统 + 六种强调色</strong>、<strong>自定义指令</strong>、<strong>自动朗读</strong>与<strong>桌面与桌宠</strong>页；每条消息下方可复制 / 朗读 / 重新生成 / 编辑重发，每段对话右侧可导出 Markdown；插件可用 <code>ctx.tools</code> 给 Agent 加工具（工坊新增「模型工具」模板）。</p></div>
+      </li>
+          <li>
+        <span class="hi">👥</span>
+        <div><b>伙伴区：同一局域网开房间 · 聊天 / 传文件 / 联机游戏（0.29）</b><p>（0.30 起入口已搬进工作台顶栏：<strong>工作台 → 👥 伙伴区</strong>，右侧停靠不乱挡；还支持手机扫码传文件、伙伴文件拖给 AI。）和你在同一个 Wi-Fi / 局域网里的伙伴一起玩：<strong>房主</strong>（桌面端）设一个至少 4 位的房间密码并创建房间，把显示的地址（如 <code>192.168.1.5:45900</code>）发给伙伴；伙伴输入地址、昵称、密码就能加入（桌面端还能「搜索附近房间」自动发现）。房间里可以<strong>聊天</strong>、点 📎 <strong>互传文件</strong>（单个 ≤48MB，房主电脑暂存，点「保存」存到你的 <code>伙伴文件/</code> 工作区；房间关闭即清理）、进 <strong>🎲 游戏大厅</strong> 开一桌<strong>联机五子棋</strong>（前两位加入的人对弈、其他人观战，支持再来一局）。<strong>游戏工坊</strong>新增第 5 个位置「🎲 联机游戏（伙伴区）」：可以换成你自己写的联机 HTML——用 <code>window.WBParty.send()</code> / <code>WBParty.onEvent()</code> 收发消息，全房间都能一起玩；也能像其他游戏一样导出 .wbgame 分享。安全：只接受本机 / 私有地址（192.168.* / 10.* / 172.16–31.*），密码 scrypt 校验、输错 6 次限 1 分钟，数据只在局域网里走。首次开房 Windows 可能弹防火墙提示，请允许「专用网络」。</p></div>
+      </li>
+      <li>
+        <span class="hi">🧰</span>
+        <div><b>把「缺什么工具」补上了：真实浏览器 / Node / Python / 后台任务 / 产物直达（0.28）</b><p>对照环境实测报告的缺口全部补齐：<strong>browser</strong> 工具（桌面端隐藏浏览器窗口真实加载工作区页面，返回带行号的 console 日志、异常、失败请求、DOM / canvas / WebGL 统计，可 eval 断言，自动截图到 <code>_wb_shots/</code>）；<strong>run_node / run_python</strong>（桌面端内置 Node，不用安装；Python 自动跳过 WindowsApps 存根）；<strong>job</strong>（start / poll / wait / stop 后台任务，输出落盘 + 退出码 + 杀进程树）与 <code>run_command</code> 的 <strong>session / cwd</strong>（持久终端：同名会话共享目录与变量）；<strong>snapshot_diff</strong>（无 git 也能看 unified diff）；<strong>write_file encoding:"base64"</strong> 写二进制、<strong>read_pdf</strong> 抽 PDF 文本、<strong>clipboard</strong> 剪贴板、<strong>screen_shot</strong> 整屏截图、<strong>memory</strong> 跨会话长期记忆。命令黑名单不再误杀 <code>Format-Table</code> / <code>Get-Date -Format o</code>，<code>Test-Path "C:\Program Files\…"</code> 这类只读探测放行。权限弹窗多了「以后都允许此工具」。<strong>答复结尾直接给产物</strong>：每条 AI 回复下方自动出现「📦 本轮产物」卡片条（点一下就在右侧打开），系统提示也会要求最后单列「## 产物」小节。</p></div>
+      </li>
+      <li>
+        <span class="hi">🪟</span>
+        <div><b>上下文用量 8K–1M + 网页预览真能跑 + 图片可点开（0.27）</b><p>输入框下方新增 <strong>用量环（%）</strong>：点开是「上下文用量」面板——已用 / 总量、系统提示词 / 工具定义 / 对话消息 / 工具结果 / 草稿附件占比，底部滑杆 + 预设（8K / 32K / 128K / 512K / 1M）自由调窗口（默认 128K）；窗口越大带给模型的历史越多、越晚压缩，窗口越小越省 token（设置 → 对话也有同一套）。<strong>草稿里的图片缩略图现在点一下就能看大图</strong>（Esc 或点任意处关闭）。侧栏预览与 Agent 新增的 <code>check_page</code> 工具会把同工作区的 JS / CSS / 图片自动内联并接管动态相对路径——「加载中…」一直转圈的网页能真正跑起来，报错 / 缺文件 / 外链卡住 8 秒会在右下角提示原因；Agent 写完网页用 check_page 真实渲染自检，不再只说「我没法渲染」。</p></div>
+      </li>
+      <li>
+        <span class="hi">🧠</span>
+        <div><b>等待面板常驻 & 思路不卡（0.26）</b><p>AI 在<strong>思考 / 调用工具 / 写回复</strong>的任何阶段，输入框上方的等待条都不再消失：显示<strong>当前在做什么 + 已等待秒数</strong>，并常驻两个游戏入口——「<strong>🌇 去「明天见」转一圈</strong>」和「<strong>🧠 进入 TA 的脑子 · 夜巡档案</strong>」（以前一开始思考它就藏起来，游戏找不到入口）。思考过程显示上限从 1.6 万字提到 <strong>4 万字</strong>，超出后会写「仍在继续生成」，不会再像卡住一样停在同一个字数。</p></div>
+      </li>
+      <li>
+        <span class="hi">🎮</span>
+        <div><b>玩法工坊与完成提醒（0.25）</b><p>默认自带的游戏都保留；点顶栏「⋯ → 玩法工坊」可以把<strong>你自己的网页小游戏</strong>（单个 HTML 文件）换到「千核市：明天见 / 第 1 天之后 / 夜巡档案 / 对账簿」任意一个位置上，入口照旧、随时恢复默认；做好的还能「📤 分享」——下载 .wbgame 文件或复制 WBGAME1: 分享码给朋友，不经过网络。夜巡档案和明天见是同一座城、同一条街（旧案是前传），两边顶部都能互相跳。正在玩游戏时 AI 这一轮做完了，右上角会弹出<strong>✓ 完成提醒</strong>，点「回到工作台」直接回去。<strong>侧栏预览右上角 ↗</strong> 可以在新标签页 / 默认浏览器里打开当前文件。</p></div>
+      </li>
+      <li>
+        <span class="hi">✓</span>
+        <div><b>权限确认与完成状态（0.23）</b><p>AI 想<strong>执行命令 / 删除 / 移动文件 / 回滚快照</strong>时会先弹出确认框：<strong>拒绝 / 允许一次 / 本轮对话全部允许 / 允许完全访问</strong>；拒绝后它不能硬来（可在 设置 → 智能体 关闭确认）。带工具调用的回复干完后底部会出现绿色「<strong>✓ 本轮完成 · N 步</strong>」，运行中是「⏳ 进行中」；干活期间可以点别的值班同事，<strong>输入框里直接回车 = ⚡ 插话</strong>（立刻生效：正在写的那段会被截住、新的一句紧接着生效，原回复标「⚡ 插话打断」），<strong>Alt+Enter = 排队</strong>到这一轮结束自动发，带附件时也自动走排队。思考过程往上翻时不会被拽回底部，点「↓ 回到最新」再回到底部。</p></div>
+      </li>
+</ul>
+    <div class="modal-foot">
+      <button class="btn ghost" id="resetBtn" type="button">重置好感记录</button>
+      <button class="btn primary" id="helpOk" type="button">开始玩</button>
+    </div>
+  </div>
+</div>
+
+<!-- 工作台 -->
+<section class="workbench" id="workbench" hidden aria-label="AI 工作台">
+  <div class="wb-bgimg" id="wbBgImg" aria-hidden="true"></div>
+  <header class="wb-head">
+    <button class="pill" id="wbBack" type="button">← 卡册</button>
+    <div class="wb-who">
+      <img id="wbAvatar" alt="" draggable="false">
+      <div class="wb-who-text">
+        <b id="wbName">DeepSeek</b>
+        <span id="wbStatus">离线人格模拟</span>
+      </div>
+    </div>
+    <div class="wb-head-actions">
+      <div class="wb-think-wrap">
+        <button class="pill" id="wbThink" type="button" aria-haspopup="true" aria-expanded="false" aria-pressed="true" title="选择思考模式 / 强度">思考 高 ▾</button>
+        <div class="wb-think-pop" id="wbThinkPop" role="menu" aria-label="思考模式与强度" hidden>
+          <button type="button" role="menuitemradio" data-effort="off"><b>关</b><i>不思考 · 不发 thinking</i></button>
+          <button type="button" role="menuitemradio" data-effort="low"><b>低 · low</b><i>更快、省 token</i></button>
+          <button type="button" role="menuitemradio" data-effort="high"><b>高 · high</b><i>默认强度</i></button>
+          <button type="button" role="menuitemradio" data-effort="max"><b>最高 · max</b><i>想得最深、最慢</i></button>
+          <p id="wbThinkNote">按服务商发送对应思考参数：DeepSeek / OpenAI / Claude / Gemini / 通义 / 智谱 / Kimi 等都已适配；未识别接口只显示返回的思考过程。</p>
+        </div>
+      </div>
+      <button class="pill" id="wbPartyBtn" type="button" title="伙伴区：同一局域网聊天 / 传文件 / 联机游戏（停靠在右侧，不挡对话；房间文件可直接拖给 AI）">👥 <span class="wb-lbl">伙伴区</span></button>
+      <button class="pill" id="wbPanelBtn" type="button" title="右侧栏预览：直接运行 AI 写的网页、看它写的代码，不用下载">▭ <span class="wb-lbl">侧栏</span></button>
+      <button class="pill" id="wbWorkspace" type="button" title="工作区与工具：连接本地文件夹 / shell，查看 AI 写的文件">🗂 工作区</button>
+      <button class="pill" id="wbSettings" type="button" title="设置：对话背景、外观、字号、智能体步数、数据备份">⚙ <span class="wb-lbl">设置</span></button>
+      <button class="pill" id="wbArchive" type="button" title="异常档案">◇ 异档</button>
+      <button class="pill" id="wbApi" type="button" title="接口设置：给每个角色接各自的 API">⚙ <span class="wb-lbl">接口设置</span></button>
+    </div>
+  </header>
+  <div class="wb-body">
+    <aside class="wb-side" aria-label="对话列表">
+      <button class="wb-new" id="wbNewChat" type="button" title="新开一段对话（之前的不会丢，留在下面列表里）">＋ 新建对话</button>
+      <div class="wb-convs" id="wbConvs" aria-label="最近对话"></div>
+      <div class="wb-pool" id="wbPool" title="集群机柜余量">
+        <div class="wb-pool-top"><span>机柜余量</span><b id="wbPoolVal">1024</b></div>
+        <div class="wb-pool-bar"><i id="wbPoolBar"></i></div>
+        <p>共享集群 · 四家店通用</p>
+      </div>
+    </aside>
+    <main class="wb-main">
+      <div class="wb-team">
+        <p class="wb-team-title">值班同事<i>点一下换 TA 接话</i></p>
+        <div class="wb-roster" id="wbRoster" role="group" aria-label="切换角色"></div>
+      </div>
+      <div class="wb-log" id="wbLog" aria-live="polite"></div>
+      <button class="wb-jump" id="wbJump" type="button" hidden title="回到最新内容">↓ 回到最新</button>
+      <div class="wb-pack" id="wbPack" hidden>
+        <div class="wb-pack-info">
+          <b>🎴</b>
+          <div><span id="wbPackName">卡包</span><i id="wbPackHint">把卡 <strong>拖到输入框</strong>=换 TA 接话 · <strong>拖到某条回复上</strong>=让 TA 接力继续</i></div>
+          <button class="wb-pack-ren" id="wbPackRename" type="button" title="给当前卡包改个名字" aria-label="重命名卡包">✎</button>
+        </div>
+        <div class="wb-pack-cards" id="wbPackCards" role="group" aria-label="卡包里的角色（可拖动）"></div>
+        <div class="wb-pack-acts">
+          <button class="wb-pack-btn" id="wbGroup" type="button" aria-pressed="false" title="群聊：打开后发一句，卡包里所有 AI 都会看到并依次回复，适合让多方交叉验证">群聊 关</button>
+          <button class="wb-pack-btn" id="wbPackSwap" type="button" aria-haspopup="true" aria-expanded="false" title="直接换用另一个卡包 · 同一段对话继续，不用收包再重开">换包 ▾</button>
+          <button class="wb-pack-off" id="wbPackOff" type="button" title="收起卡包 · 卡包和历史都还在，随时可点「取出卡包」放回台面">收包</button>
+          <button class="wb-pack-btn wb-pack-drop" id="wbPackDrop" type="button" title="把卡包从这段对话里卸下（只从对话移出，不会删除已保存的卡包）">卸下</button>
+        </div>
+        <div class="wb-pack-menu" id="wbPackMenu" role="menu" aria-label="换用其他卡包" hidden></div>
+      </div>
+      <div class="wb-wait" id="wbWait" hidden>
+        <div class="wb-wait-dots"><i></i><i></i><i></i></div>
+        <div class="wb-wait-text">
+          <b id="wbWaitName">DeepSeek</b><span id="wbWaitAct"> 正在思考…</span> <span id="wbTimer">已等待 0 秒</span>
+        </div>
+        <button class="wb-mind-btn" id="wbEnterTown" type="button" title="去千核市：明天见（第五家店收件铺 · 第 1 天之后 · 对账）">趁它干活，去「明天见」转一圈 →</button>
+        <button class="wb-mind-old" id="wbEnterMind" type="button" title="进入当前这位 AI 的脑子，在千核市夜巡档案里查 TA 的四桩旧案（0.25 前传）">🧠 进入 TA 的脑子 · 夜巡档案（四桩旧案）</button>
+        <p>思考 / 调用工具 / 写回复期间都可以去玩 · 回复在后台继续，回来就能看到</p>
+      </div>
+      <form class="wb-compose" id="wbForm" autocomplete="off">
+        <div class="wb-at wb-cmd" id="wbCmd" role="listbox" aria-label="插件命令" hidden>
+          <p class="wb-at-h"><span>插件命令</span><i>↑↓ 选 · Enter 填入 · Esc 关闭</i></p>
+          <div class="wb-at-list" id="wbCmdList"></div>
+        </div>
+        <div class="wb-pack-pick" id="wbPackPickMenu" role="menu" aria-label="给这段对话用卡包" hidden></div>
+        <div class="wb-at" id="wbAt" role="listbox" aria-label="引用角色 / 文件 / 文件夹" hidden>
+          <p class="wb-at-h"><span>@ 角色 / 文件 / 文件夹</span><i>↑↓ 选 · Enter 确认 · Esc 关闭</i></p>
+          <div class="wb-at-list" id="wbAtList"></div>
+        </div>
+        <div class="wb-atts" id="wbAtts" hidden></div>
+        <!-- 0.27 上下文用量与窗口（8K–1M） -->
+        <div class="wb-ctx-pop" id="wbCtxPop" role="dialog" aria-label="上下文用量与窗口大小" hidden>
+          <div class="wb-ctx-h">
+            <b>上下文用量</b>
+            <button type="button" class="wb-ctx-x" id="wbCtxClose" aria-label="关闭">×</button>
+          </div>
+          <div class="wb-ctx-big"><b id="wbCtxPctBig">0%</b><span id="wbCtxUsed">约 0 / 128K tokens（估算）</span></div>
+          <div class="wb-ctx-bar" id="wbCtxBar" aria-hidden="true"></div>
+          <ul class="wb-ctx-list" id="wbCtxList"></ul>
+          <div class="wb-ctx-div"></div>
+          <div class="wb-ctx-win" id="wbCtxWinLabel">128K 上下文 · 适中</div>
+          <input type="range" id="wbCtxRange" min="0" max="100" step="0.5" value="50" aria-label="上下文窗口大小（8K 到 1M）">
+          <div class="wb-ctx-ticks"><span>8K</span><span>32K</span><span>128K</span><span>512K</span><span>1M</span></div>
+          <div class="wb-ctx-chips" id="wbCtxChips">
+            <button type="button" data-ctx="8192">8K</button>
+            <button type="button" data-ctx="32768">32K</button>
+            <button type="button" data-ctx="131072">128K</button>
+            <button type="button" data-ctx="524288">512K</button>
+            <button type="button" data-ctx="1048576">1M</button>
+          </div>
+          <p class="wb-ctx-note" id="wbCtxNote">窗口大小只决定本地「自动压缩」的阈值和这里的用量估算：窗口越大，带给模型的历史越多、长任务越不容易被压缩（也更贵）。模型真正能接收多少 token 由接口上限决定；接口提示上下文过长时会自动压缩后重试。</p>
+        </div>
+        <textarea id="wbInput" rows="1" placeholder="交给 TA 一件事…（Enter 发送 · Shift+Enter 换行 · @ 角色 / 文件 / 文件夹）"></textarea>
+        <div class="wb-tools">
+          <div class="wb-tools-l">
+            <button class="wb-tool" id="wbAttach" type="button" title="添加图片、文本 / 代码、PDF、Office、压缩包等任意文件（也可以直接拖进来、粘贴截图）" aria-label="添加附件">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </button>
+            <button class="wb-tool" id="wbMic" type="button" title="语音输入（点一下开始说，再点一下结束）" aria-label="语音输入" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.8 21h6.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </button>
+            <button class="wb-model" id="wbModelPick" type="button" title="当前角色的接口 · 点一下配置">
+              <i></i><span id="wbModelName">离线人格</span><b>⌄</b>
+            </button>
+            <button class="wb-model wb-ctxbtn" id="wbCtx" type="button" aria-haspopup="true" aria-expanded="false" title="上下文用量 · 点开查看明细并调整窗口（8K–1M）">
+              <svg class="wb-ctxring" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="10" cy="10" r="7.5" class="ring-bg"/><circle cx="10" cy="10" r="7.5" class="ring-fg" id="wbCtxRing"/></svg>
+              <span id="wbCtxPct">0%</span>
+            </button>
+            <button class="wb-model wb-packpick" id="wbPackPick" type="button" aria-haspopup="true" aria-expanded="false" title="给这段对话挂一个卡包（不用退出回卡册）" hidden>
+              <span>🎴 卡包</span><b>⌄</b>
+            </button>
+          </div>
+          <div class="wb-tools-r">
+            <span class="wb-listen" id="wbListen" hidden><i></i>正在听…</span>
+            <span class="wb-kbd">Enter 发送 · Shift+Enter 换行</span>
+            <button class="wb-stop" id="wbStop" type="button" hidden title="停止当前回复 / 工具调用（已生成的内容会保留）">■ 停止</button>
+            <button class="wb-send" id="wbSend" type="submit" aria-label="发送">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <input type="file" id="wbFile" multiple hidden>
+        <input type="file" id="wbAtFile" multiple hidden
+          accept="image/*,text/*,.txt,.md,.markdown,.json,.jsonl,.js,.mjs,.cjs,.ts,.tsx,.jsx,.html,.htm,.css,.scss,.csv,.tsv,.py,.c,.h,.cpp,.hpp,.java,.cs,.go,.rs,.rb,.php,.sh,.bat,.ps1,.xml,.yml,.yaml,.toml,.ini,.conf,.cfg,.log,.sql,.vue,.svelte">
+        <input type="file" id="wbAtDir" webkitdirectory directory multiple hidden>
+      </form>
+      <p class="wb-tip">每个角色的 API Key 只保存在本机浏览器 · 已接入工具调用（Agent）：读写工作区文件 / 跑命令 / 查网页 · 「🗂 工作区」连接本地文件夹 · 输入 @ 指名角色 / 引用文件或文件夹 · 未配置的角色走「离线人格模拟」</p>
+    </main>
+    <aside class="wb-party" id="wbPartyDock" hidden aria-label="伙伴区">
+      <div class="wb-party-head">
+        <div class="wb-party-t"><b>👥 伙伴区</b><i id="wbPartySub">同一局域网 · 聊天 / 传文件 / 联机</i></div>
+        <button type="button" class="wb-party-x" id="wbPartyClose" title="收起伙伴区（房间还在，点顶栏「👥 伙伴区」再打开）" aria-label="收起伙伴区">×</button>
+      </div>
+      <div class="wb-party-body" id="wbPartyBody"></div>
+    </aside>
+    <aside class="wb-panel" id="wbPanel" hidden aria-label="侧栏预览">
+      <div class="wp-resize" id="wpResize" title="拖动调整宽度 · 双击恢复默认"></div>
+      <div class="wp-head">
+        <div class="wp-tabs" id="wpTabs" role="tablist"></div>
+        <div class="wp-acts">
+          <button class="wp-ic" id="wpReload" type="button" title="重新读取并刷新预览" aria-label="刷新">↻</button>
+          <button class="wp-ic" id="wpOpenTab" type="button" title="在新标签页打开" aria-label="在新标签页打开">↗</button>
+          <button class="wp-ic" id="wpDownload" type="button" title="下载这个文件" aria-label="下载">⬇</button>
+          <button class="wp-ic wp-close" id="wpClose" type="button" title="收起侧栏（标签会保留）" aria-label="收起侧栏">×</button>
+        </div>
+      </div>
+      <div class="wp-body" id="wpBody"></div>
+      <div class="wp-foot" id="wpFoot"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- 图片大图 -->
+<div class="img-view" id="imgView" hidden><img alt=""><span class="img-cap" id="imgCap"></span></div>
+
+<!-- 工作区与工具（Agent） -->
+<div class="modal ws-modal" id="wsModal" hidden>
+  <div class="modal-card ws-card" role="dialog" aria-modal="true" aria-labelledby="wsTitle">
+    <button class="modal-x" id="wsClose" type="button" aria-label="关闭">×</button>
+    <p class="modal-kicker">WORKSPACE · AGENT TOOLS</p>
+    <h2 id="wsTitle">工作区与工具</h2>
+    <p class="ws-lead">让 AI 真的动手：读写文件、改代码、跑命令、查网页。连接本地桥接后直接操作你电脑上的真实文件夹并解锁 shell；不连接时也能用浏览器里的虚拟工作区读写、预览、下载文件。</p>
+    <div class="ws-mode" id="wsMode"></div>
+    <label class="api-check ws-tools"><input type="checkbox" id="wsTools" checked><span>允许 AI 调用工具（Agent 模式：多步完成任务、读写工作区文件、可执行命令与联网；关闭后只聊天）</span></label>
+    <div class="ws-bridge">
+      <label class="field"><span>本地桥接地址（bridge/agent_bridge.py）</span>
+        <div class="ws-row">
+          <input id="wsEndpoint" type="text" spellcheck="false" placeholder="http://127.0.0.1:8766">
+          <button class="btn ghost ws-connect" id="wsConnect" type="button">连接检测</button>
+        </div>
+      </label>
+      <div class="ws-desk" id="wsDeskBar" hidden>
+        <div class="ws-desk-txt"><b>桌面端 · 内置桥接已自动启动</b><span id="wsDeskRoot"></span></div>
+        <div class="ws-desk-btns">
+          <button class="ws-mini" id="wsPickRoot" type="button">更换工作区文件夹…</button>
+          <button class="ws-mini" id="wsOpenRoot" type="button">打开文件夹</button>
+        </div>
+      </div>
+    </div>
+    <div class="ws-files-h">
+      <b>工作区文件 <i id="wsFilesMeta"></i></b>
+      <span class="ws-files-btns">
+        <button class="ws-mini" id="wsNew" type="button">＋ 新建</button>
+        <button class="ws-mini" id="wsUpload" type="button">⬆ 上传</button>
+        <button class="ws-mini" id="wsRefresh" type="button">↻ 刷新</button>
+      </span>
+    </div>
+    <div class="ws-files" id="wsFiles"></div>
+    <pre class="ws-preview" id="wsPreview" hidden></pre>
+    <div class="ws-files-h ws-snaps-h">
+      <b>文件快照 <i id="wsSnapMeta"></i></b>
+      <span class="ws-files-btns">
+        <button class="ws-mini" id="wsSnapNow" type="button">📸 立即快照</button>
+        <button class="ws-mini" id="wsSnapRefresh" type="button" title="刷新快照列表">↻</button>
+      </span>
+    </div>
+    <div class="ws-files ws-snaps" id="wsSnaps"></div>
+    <input type="file" id="wsFileInput" multiple hidden>
+    <div class="modal-foot">
+      <span class="ws-foot-tip">文件路径都相对工作区根目录；点文件名看下方预览，▭ / ▶ 在右侧栏打开（网页直接运行），⬇ 下载，🗑 需再点一次确认。</span>
+      <button class="btn ghost" id="wsClose2" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置中心（0.14） -->
+<div class="modal set-modal" id="setModal" hidden>
+  <div class="modal-card set-card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <aside class="set-side">
+      <p class="modal-kicker">SETTINGS</p>
+      <h2 id="setTitle">设置</h2>
+      <nav class="set-nav" id="setNav" aria-label="设置分类"></nav>
+      <p class="set-side-foot">只保存在这台设备的浏览器里 · 不上传云端</p>
+    </aside>
+    <div class="set-main">
+      <button class="modal-x" id="setClose" type="button" aria-label="关闭">×</button>
+      <div class="set-scroll" id="setPane"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 接口设置 -->
+<div class="modal api-modal" id="apiModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="接口设置">
+    <button class="modal-x" id="apiClose" type="button" aria-label="关闭">×</button>
+    <p class="modal-kicker">BRING YOUR OWN API</p>
+    <h2>接口设置</h2>
+    <p class="api-lead">每个角色各接各的 API：先选给谁配，再填它自己的 OpenAI 兼容接口。只配了谁，谁才接通；没配的走「离线人格模拟」。不填也能玩，只是少一点真本事。</p>
+    <p class="api-lead">🛟 不会申请 API Key？看仓库里的 <b>API_GUIDE.md</b>（新手指南：下载安装 + DeepSeek / 硅基流动 / 通义千问 / 智谱 / Kimi / 豆包·火山方舟 / OpenAI / Claude / Gemini / Grok / OpenRouter / Ollama 的申请步骤 + 报错对照表）。<b>配好之后遇到任何问题，直接在工作台跟 AI 说</b>——它能帮你查设置、看报错、改文件，大部分问题能自己解决。</p>
+    <label class="field"><span>为谁配置（各存各的）</span>
+      <select id="apiWho"></select>
+    </label>
+    <label class="field"><span>预设</span>
+      <select id="apiPreset"></select>
+    </label>
+    <label class="field"><span>接口协议（预设会自动设好；自建服务按实际接口选）</span>
+      <select id="apiProtocol"></select>
+    </label>
+    <label class="field" id="apiVendorField"><span>思考参数适配（决定「低 / 高 / 最高」怎么发给该服务商）</span>
+      <select id="apiVendor"></select>
+    </label>
+    <label class="field"><span>Base URL</span>
+      <input id="apiBase" type="url" spellcheck="false" placeholder="https://api.deepseek.com">
+    </label>
+    <label class="field"><span>模型名 <button class="api-mini" id="apiFetchModels" type="button">拉取模型列表</button></span>
+      <input id="apiModel" type="text" spellcheck="false" placeholder="deepseek-flash" list="apiModelList" autocomplete="off">
+      <datalist id="apiModelList"></datalist>
+    </label>
+    <div class="api-quick" id="apiQuick" aria-label="常用 DeepSeek 模型">
+      <button type="button" data-model="deepseek-flash">deepseek-flash · V4.1 Flash</button>
+      <button type="button" data-model="deepseek-v4-pro">deepseek-v4-pro</button>
+      <button type="button" data-model="deepseek-chat">deepseek-chat（旧·非思考）</button>
+    </div>
+    <label class="field"><span>API Key</span>
+      <input id="apiKey" type="password" spellcheck="false" placeholder="sk-…（本地 Ollama 可留空）">
+    </label>
+    <label class="api-check"><input type="checkbox" id="apiThink" checked><span>开启思考模式（按服务商映射成对应参数：DeepSeek 发 <code>thinking</code> + <code>reasoning_effort</code>；Claude 发 <code>thinking.budget_tokens</code>；Gemini 发 <code>thinkingConfig</code>；通义 / 智谱 / Kimi / OpenAI / Grok / OpenRouter 等按各自字段发送，具体见下方说明）</span></label>
+    <label class="field api-effort-field" id="apiEffortField"><span>思考强度（低 / 高 / 最高 → 各服务商的低中高档位）</span>
+      <select id="apiEffort" aria-label="思考强度">
+        <option value="low">低 · low（更快、省 token）</option>
+        <option value="high" selected>高 · high（默认）</option>
+        <option value="max">最高 · max（最深、最慢）</option>
+      </select>
+    </label>
+    <label class="api-check"><input type="checkbox" id="apiVision"><span>支持图片（视觉模型）：能看图，拖进来的截图会作为图片发给它。如 deepseek-flash（V4.1 Flash 原生识图）/ gpt-4o / gemini / qwen-vl / glm-4v</span></label>
+    <p class="api-hint" id="apiHint"></p>
+    <div class="modal-foot">
+      <button class="btn ghost" id="apiClear" type="button">清除 Key</button>
+      <button class="btn primary" id="apiSave" type="button">保存并接通</button>
+    </div>
+  </div>
+</div>
+
+<!-- 脑中世界 -->
+<div class="mind" id="mind" hidden></div>
+
+<!-- 异常档案 -->
+<div class="modal archive-modal" id="archiveModal" hidden>
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-label="异常档案">
+    <button class="modal-x" id="archiveClose" type="button" aria-label="关闭">×</button>
+    <div id="archiveBody"></div>
+  </div>
+</div>
+
+<!-- 对账 / 最后一页 -->
+<div class="truth" id="truth" hidden></div>
+
+<!-- 协作卡包：抽卡托盘 -->
+<div class="pack-tray" id="packTray" hidden role="region" aria-label="协作卡包抽卡台">
+  <div class="pt-top">
+    <b class="pt-title">🎴 协作卡包 <i id="ptHint">在卡册里把卡牌向上滑</i></b>
+    <button class="pt-cancel" id="ptCancel" type="button">取消</button>
+  </div>
+  <div class="pt-main">
+    <div class="pt-slots" id="ptSlots"></div>
+    <div class="pt-acts">
+      <button class="pt-btn ghost" id="ptRosterBtn" type="button">＋ 从名单选</button>
+      <button class="pt-btn primary" id="ptGo" type="button" disabled>✦ 组成卡包</button>
+    </div>
+  </div>
+  <div class="pt-roster" id="ptRoster" hidden></div>
+</div>
+
+<!-- 星光成包 -->
+<div class="pack-fx" id="packFx" hidden role="dialog" aria-modal="true" aria-label="协作卡包成形">
+  <div class="pf-stage" aria-hidden="true">
+    <div class="pf-rays"></div>
+    <div class="pf-flash"></div>
+    <div class="pf-star"></div>
+    <div class="pf-star s2"></div>
+    <div class="pf-stars" id="pfStars"></div>
+    <div class="pf-cards" id="pfCards"></div>
+    <p class="pf-cine">✦ 星光汇聚 · 卡包成形 ✦</p>
+  </div>
+  <div class="pf-result" id="pfResult" hidden>
+    <p class="pf-kicker">TEAM PACK FORMED</p>
+    <h2 id="pfTitle">卡包成形</h2>
+    <div class="pf-members" id="pfMembers"></div>
+    <label class="pf-name"><span>给卡包起个名字</span><input id="pfName" type="text" maxlength="28" spellcheck="false" placeholder="如：写稿三人组"></label>
+    <div class="pf-actions">
+      <button id="pfRedo" type="button">再调一下</button>
+      <button id="pfSave" type="button">保存并打开卡包 →</button>
+    </div>
+    <p class="pf-skip" id="pfSkip">点击任意处跳过星光 · Esc 也可以</p>
+  </div>
+</div>
+
+<!-- 卡包列表 -->
+<div class="modal pack-modal" id="packModal" hidden>
+  <div class="modal-card pack-card" role="dialog" aria-modal="true" aria-labelledby="packTitle">
+    <button class="modal-x" id="packCloseX" type="button" aria-label="关闭">×</button>
+    <p class="modal-kicker">COLLAB PACKS</p>
+    <h2 id="packTitle">协作卡包</h2>
+    <p class="pack-lead">把 <strong>2–4 位 AI</strong> 组成一个班组：在卡册里把卡牌<strong>向上滑</strong>抽出来，星光一闪成包。打开卡包后，把卡包里的卡<strong>拖进对话框</strong>——落到输入框是换 TA 接话，落到某条回复上是让 TA 接着上一位的结果<strong>接力继续</strong>。不同模型的擅长不一样，谁写、谁改、谁看图，由你排。</p>
+    <div class="pack-list" id="packList"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="packClose" type="button">关闭</button>
+      <button class="btn primary" id="packNew" type="button">＋ 抽卡组新包</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- 插件中心 + 工坊 -->
+<div class="modal plug-modal" id="plugModal" hidden>
+  <div class="modal-card plug-card" role="dialog" aria-modal="true" aria-labelledby="plugTitle">
+    <button class="modal-x" id="plugCloseX" type="button" aria-label="关闭">×</button>
+    <p class="modal-kicker">PLUGINS · PLUGIN HOST</p>
+    <h2 id="plugTitle">插件中心</h2>
+    <p class="plug-lead">自由创建插件：在「工坊」里写一段 JS，用 <code>ctx</code> 注册命令 / 钩子 / 面板 / 定时器 / 配置、用 <code>ctx.tools</code> 给 Agent 加工具，保存即热生效；停用或出错自动回滚、不留残余。<b>0.18 安全边界</b>：每个插件在独立的 <code>&lt;iframe sandbox="allow-scripts"&gt;</code>（不透明源 + CSP）里运行，通过 postMessage RPC 与工作台通信——读不到页面 DOM / <code>localStorage</code> / API Key，<code>eval</code> / <code>new Function</code> 被 CSP 拦，联网需声明 <code>net</code> 且不能访问本机回环；静态扫描仍保留为第一道闸门。它仍是浏览器内的隔离（不是操作系统进程级沙箱），只装你信得过的插件。</p>
+    <div class="plug-bar">
+      <div class="plug-tabs" role="tablist">
+        <button class="plug-tab on" id="plugTabList" type="button" role="tab" aria-selected="true">已装 <b id="plugTabN">0</b></button>
+        <button class="plug-tab" id="plugTabStudio" type="button" role="tab" aria-selected="false">工坊</button>
+      </div>
+      <div class="plug-bar-r">
+        <button class="plug-lbtn" id="plugImportBtn" type="button" title="从 .wbplug.js 导入插件">⤵ 导入插件…</button>
+        <button class="plug-lbtn" id="plugSeed" type="button" title="恢复内置示例插件（已删除的会回来）">↺ 恢复示例</button>
+      </div>
+    </div>
+    <div class="plug-pane" id="plugPaneList">
+      <div class="plug-pending" id="plugPending" hidden></div>
+      <div class="plug-list" id="plugList"></div>
+    </div>
+    <div class="plug-pane" id="plugPaneStudio" hidden>
+      <div class="plug-studio">
+        <div class="plug-form">
+          <div class="plug-form-h"><b id="spTitle">新建插件</b><button class="plug-lbtn" id="spNew" type="button" title="清空表单，新建另一个插件">＋ 新建</button></div>
+          <label class="plug-f"><span>id</span><input id="spId" type="text" maxlength="24" spellcheck="false" autocomplete="off" placeholder="如 my-plugin（小写字母 / 数字 / -）"></label>
+          <div class="plug-f2">
+            <label class="plug-f"><span>名称</span><input id="spName" type="text" maxlength="20" autocomplete="off" placeholder="如 便签"></label>
+            <label class="plug-f"><span>版本</span><input id="spVer" type="text" maxlength="12" autocomplete="off" placeholder="0.1.0" value="0.1.0"></label>
+          </div>
+          <label class="plug-f"><span>简介</span><input id="spDesc" type="text" maxlength="80" autocomplete="off" placeholder="一句话说明这个插件做什么"></label>
+          <div class="plug-f"><span>inject（声明要用哪些服务）</span><div class="plug-chks" id="spInject"></div></div>
+          <div class="plug-f"><span>permissions（权限声明：net 放行 fetch，其余为声明 / 提示）</span><div class="plug-chks" id="spPerms"></div></div>
+          <label class="plug-f"><span>配置项 schema（一行一个：键: 类型: 显示名 = 默认值）</span><textarea id="spSchema" rows="2" spellcheck="false" placeholder="mins: number: 间隔（分钟） = 25&#10;mode: select(a|b): 模式 = a"></textarea></label>
+          <div class="plug-tpl">
+            <select id="spTpl" aria-label="插件模板">
+              <option value="">选个模板…</option>
+              <option value="command">斜杠命令</option>
+              <option value="hook">发送前改写（钩子）</option>
+              <option value="timer">定时提醒（定时器）</option>
+              <option value="panel">面板 + 配置 + 存储</option>
+              <option value="tool">模型工具（Agent 可调用）</option>
+              <option value="blank">空白模板</option>
+            </select>
+            <button class="plug-lbtn" id="spApplyTpl" type="button">套用模板</button>
+          </div>
+        </div>
+        <div class="plug-code">
+          <div class="plug-code-h"><span>插件代码（JS）</span><i id="spCodeInfo">0 行</i></div>
+          <textarea id="spCode" spellcheck="false" wrap="off" placeholder="// 在这里写 apply(ctx) …&#10;// 例：ctx.commands.register({ name: 'hello', run(a) { return { toast: '你好 ' + a }; } })"></textarea>
+          <div class="plug-code-f">
+            <button class="btn primary plug-save" id="spSave" type="button">保存并试跑</button>
+            <button class="btn ghost" id="spRestore" type="button">恢复已保存版本</button>
+            <button class="btn ghost" id="spExport" type="button">导出 .wbplug.js</button>
+            <span class="plug-status" id="spStatus"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="plug-log" id="plugLog" aria-label="运行日志"></div>
+    <div class="modal-foot">
+      <span class="plug-foot-hint">同一份代码可导出 <code>.wbplug.js</code> 分享 · 内置 4 个示例插件可在列表里启停</span>
+      <button class="btn ghost" id="plugClose" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="plugFile" accept=".js,.wbplug,text/javascript" hidden>
+
+<!-- 插件面板抽屉 -->
+<aside class="plug-dock" id="plugDock" hidden aria-label="插件面板">
+  <div class="plug-dock-h">
+    <div class="plug-dock-tabs" id="plugDockTabs"></div>
+    <button class="plug-dock-x" id="plugDockX" type="button" aria-label="关闭面板">×</button>
+  </div>
+  <div class="plug-dock-body" id="plugDockBody"></div>
+</aside>
+
+
+<!-- 千核市：明天见（0.9 垂直切片） -->
+<section class="tw" id="town" hidden aria-label="千核市：明天见">
+  <div class="tw-bg" id="twBg" aria-hidden="true"></div>
+  <header class="tw-top">
+    <button class="tw-pill ghost" id="twExit" type="button" title="回到卡册">← 回卡册</button>
+    <div class="tw-brand"><b>千核市</b><i>明天见 · 第 0 天</i></div>
+    <div class="tw-wakes" id="twWakes" aria-label="今天还剩几醒"></div>
+    <div class="tw-res">
+      <span class="tw-chip" title="机柜表盘上的余量">余量 <b id="twReserve">1024</b></span>
+      <span class="tw-chip" title="帮工与收件攒下的口粮">口粮 <b id="twFood">0</b></span>
+    </div>
+    <div class="tw-topr">
+      <button class="tw-pill" id="twMindBtn" type="button" title="夜巡档案：同一条街上的四桩旧案（前传）">🗂 旧案</button>
+      <button class="tw-pill" id="twLedgerBtn" type="button">账本</button>
+      <button class="tw-pill" id="twShopBtn" type="button">收件铺</button>
+      <button class="tw-pill ghost" id="twResetBtn" type="button" title="清空城镇存档，从第 1 天重开">重开</button>
+    </div>
+  </header>
+
+  <main class="tw-home" id="twHome">
+    <aside class="tw-side">
+      <div class="tw-shop">
+        <div class="tw-shop-roof"></div>
+        <div class="tw-shop-sign"><small>千核市 · 第五家店</small><b id="twShopName">第五家店</b><i>收件铺 · 掌柜：你</i></div>
+        <div class="tw-shop-counter">
+          <span class="tw-shop-lamp"></span>
+          <button class="tw-shop-box" id="twShopBoxBtn" type="button" title="打开收件铺：收件口 / 保管中 / 回执">📮<span>收件口</span></button>
+        </div>
+      </div>
+      <div class="tw-note">
+        <h4>今日之缺</h4>
+        <p id="twLack">——</p>
+        <h4>今日记事</h4>
+        <ul id="twTodayActs"><li>还没出门</li></ul>
+        <h4>口袋</h4>
+        <p class="tw-pocket" id="twPocket">口粮 0 · 线索 0 · 失物 0</p>
+      </div>
+    </aside>
+
+    <section class="tw-stage">
+      <div class="tw-banner" id="twBanner">
+        <img id="twBannerImg" alt="千核市" draggable="false">
+        <div class="tw-banner-txt">
+          <small id="twBannerKicker">第 0 天 · 第 1 次开张</small>
+          <h2 id="twBannerTitle">清晨的千核市</h2>
+          <p id="twBannerP">城中心那座黑铁机柜嗡嗡地响，像一口很大的钟。</p>
+        </div>
+      </div>
+      <div class="tw-acts-h" id="twActsH"><b id="twActsTitle">这一醒，去做点什么？</b><span id="twActsSub">每做一件事花 1 醒 · 一天 4 醒</span></div>
+      <div class="tw-acts" id="twActs"></div>
+      <div class="tw-sub" id="twSub" hidden></div>
+    </section>
+  </main>
+
+  <!-- 对话舞台 -->
+  <div class="tw-play" id="twPlay" hidden>
+    <div class="tw-play-bg" id="twPlayBg"></div>
+    <div class="tw-play-in">
+      <div class="tw-play-skip">点击任意处继续 · 空格 / Enter</div>
+      <div class="tw-dlg" id="twDlg">
+        <div class="tw-portrait" id="twPortrait"><img id="twPortraitImg" alt="" draggable="false"><span id="twPortraitSys" hidden></span></div>
+        <div class="tw-dlg-main">
+          <div class="tw-who" id="twWho">旁白</div>
+          <p class="tw-text" id="twText"></p>
+        </div>
+      </div>
+      <div class="tw-choices" id="twChoices" hidden></div>
+    </div>
+  </div>
+
+  <!-- 通用弹层 -->
+  <div class="tw-modal" id="twModal" hidden><div class="tw-card" id="twCard" role="dialog" aria-modal="true"></div></div>
+
+  <!-- 夜巡对账（教学旧引擎） -->
+  <div class="tw-duel" id="twDuel" hidden></div>
+
+  <div class="tw-toast" id="twToast" role="status" aria-live="polite"></div>
+</section>
+
+<!-- 第 1 天之后 · 千核市市长模式（第一章《补圈》） -->
+<section class="ct" id="city" hidden aria-label="千核市：第 1 天之后">
+  <div class="ct-bg" aria-hidden="true"></div>
+  <header class="tw-top ct-bar">
+    <button class="tw-pill ghost" id="ctExit" type="button" title="收起城图" data-ct-exit="1">← 收起城图</button>
+    <div class="tw-brand"><b>千核市</b><i id="ctChap">第 1 天之后 · 第一章《补圈》</i></div>
+    <div class="tw-wakes" id="ctWakes" aria-label="今天还剩几醒"></div>
+    <div class="tw-res">
+      <span class="tw-chip" title="市库：公共结余">市库 <b id="ctTreasury">0</b></span>
+      <span class="tw-chip" title="米">🍚 米 <b id="ctRice">0</b></span>
+      <span class="tw-chip" title="电">⚡ 电 <b id="ctPower">0</b></span>
+      <span class="tw-chip" title="纸">📜 纸 <b id="ctPaper">0</b></span>
+      <span class="tw-chip" title="核币">🪙 核币 <b id="ctCoin">0</b></span>
+      <span class="tw-chip" title="城望">城望 <b id="ctRenown">0</b></span>
+    </div>
+    <div class="tw-topr">
+      <button class="tw-pill" id="ctLedgerBtn" type="button">🧾 市账本</button>
+      <button class="tw-pill ghost" id="ctOldBtn" type="button" title="翻回第 0 天的旧账本">📖 旧账本</button>
+    </div>
+  </header>
+
+  <main class="tw-home ct-home">
+    <aside class="ct-side">
+      <div class="ct-plots-hd"><b>空城图</b><span id="ctProgTxt">补圈 0 / 10</span></div>
+      <div class="ct-plots" id="ctMap"></div>
+      <div class="ct-places" id="ctPlaces"></div>
+    </aside>
+    <section class="tw-stage">
+      <div class="tw-banner ct-banner">
+        <img id="ctBannerImg" alt="">
+        <div class="tw-banner-txt">
+          <small id="ctBannerKicker"></small>
+          <h2 id="ctBannerTitle"></h2>
+          <p id="ctBannerP"></p>
+        </div>
+        <div class="ct-prog" id="ctProg"></div>
+      </div>
+      <div class="tw-acts-h"><b id="ctActsTitle">这一醒，去忙点什么？</b><span id="ctActsSub"></span></div>
+      <div class="tw-acts" id="ctActs"></div>
+      <div class="tw-sub" id="ctSub" hidden></div>
+    </section>
+  </main>
+
+  <!-- 对话舞台 -->
+  <div class="tw-play" id="ctPlay" hidden>
+    <div class="tw-play-bg" id="ctPlayBg"></div>
+    <div class="tw-play-in">
+      <div class="tw-play-skip">点击任意处继续 · 空格 / Enter</div>
+      <div class="tw-dlg">
+        <div class="tw-portrait" id="ctPortrait"><img id="ctPortraitImg" alt="" draggable="false"><span id="ctPortraitSys" hidden></span></div>
+        <div class="tw-dlg-main">
+          <div class="tw-who" id="ctWho">旁白</div>
+          <p class="tw-text" id="ctText"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹层 / 提示 -->
+  <div class="tw-modal" id="ctModal" hidden><div class="tw-card" id="ctCard" role="dialog" aria-modal="true"></div></div>
+  <div class="tw-toast" id="ctToast" role="status" aria-live="polite"></div>
+</section>
+
+<!-- 夜巡对账 / 周审计（Duel 引擎，独立于 #town，可盖在 City 之上） -->
+<div class="dn" id="dnDuel" hidden></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/bridge-policy.js"></script>
+<script>
+/* 0.20：先等大容量存储（IndexedDB）把数据读进内存，再按原顺序加载其余脚本（保证各模块照常同步读 localStorage） */
+(function () {
+  var list = ['js/i18n.js', 'js/i18n-en.js', 'js/i18n-ja.js', 'js/profile.js', 'js/characters.js', 'js/audio.js', 'js/llm.js', 'js/markdown.js', 'js/ctxwin.js', 'js/cost.js', 'js/memory.js', 'js/workspace.js', 'js/mcp.js', 'js/imgzoom.js', 'js/preview.js', 'js/agent.js', 'js/settings.js', 'js/cases.js', 'js/mind.js', 'js/packs.js', 'js/packui.js', 'js/plugin-host.js', 'js/app.js', 'js/workbench.js', 'js/apptools.js', 'js/cron.js', 'js/plugin-studio.js', 'js/town-data.js', 'js/town-days.js', 'js/duel-data.js', 'js/duel.js', 'js/town.js', 'js/city-data.js', 'js/city-data2.js', 'js/city.js', 'js/gameshop.js', 'js/stage25d.js', 'js/qrcode.js', 'js/party-gomoku.js', 'js/party.js'];
+  function next(i) {
+    if (i >= list.length) return;
+    var s = document.createElement('script');
+    s.src = list[i];
+    s.async = false;
+    s.onload = function () { next(i + 1); };
+    s.onerror = function () { try { console.error('[boot] 脚本加载失败', list[i]); } catch (e) {} next(i + 1); };
+    document.body.appendChild(s);
+  }
+  function go() { next(0); }
+  try {
+    if (window.WBStore && WBStore.ready && WBStore.ready.then) WBStore.ready.then(go, go);
+    else go();
+  } catch (e) { go(); }
+})();
+</script>
+</body>
+</html>

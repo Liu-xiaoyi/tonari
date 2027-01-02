@@ -1,0 +1,347 @@
+/* =========================================================
+   伙伴区（0.29）：#partyModal 伙伴区弹窗 + #partyGame 联机游戏全屏层
+   配色沿用工作台的暖纸色弹窗（浅色）；联机游戏全屏层是深色
+   ========================================================= */
+.modal.pm-modal{z-index:104;}
+.pm-card{
+  width:min(960px,100%); max-height:92vh;
+  display:flex; flex-direction:column; overflow:hidden;
+  padding:22px 24px 18px;
+}
+.pm-card h2{margin:0 0 10px; font-size:22px;}
+.pm-body{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden;}
+
+/* ---------- 首页 ---------- */
+.pm-home{overflow:auto; padding:0 4px 4px 0; flex:1 1 auto; min-height:0;}
+.pm-lead{margin:0 0 14px; font-size:12.5px; line-height:1.75; color:#5d5563;}
+.pm-lead b{color:#241f2c;}
+.pm-cards{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.pm-box{
+  padding:14px 16px 15px; border-radius:16px;
+  background:rgba(255,255,255,.62); border:1px solid rgba(110,86,52,.16);
+  box-shadow:0 6px 16px -14px rgba(60,40,20,.5);
+}
+.pm-box h3{margin:0 0 12px; display:flex; align-items:center; gap:7px; font-family:var(--serif); font-size:16px; letter-spacing:.5px; color:#1f1a26;}
+.pm-box h3 span{font-size:18px;}
+.pm-field{display:flex; flex-direction:column; gap:4px; margin-bottom:9px; min-width:0;}
+.pm-field label{font-size:11.5px; font-weight:600; color:#6b5a3c; display:flex; align-items:baseline; gap:5px;}
+.pm-field label i{font-style:normal; font-weight:400; color:#9a8f84; font-size:10.5px;}
+.pm-field input{
+  width:100%; box-sizing:border-box; height:34px; padding:0 11px; border-radius:10px;
+  font-size:12.5px; color:#241f2c; background:#fffdf8; border:1px solid rgba(110,86,52,.26); outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.pm-field input:focus{border-color:#c58a3c; box-shadow:0 0 0 3px rgba(210,150,70,.18);}
+.pm-field-sm{margin-bottom:10px;}
+.pm-row2{display:grid; grid-template-columns:1fr 1fr; gap:9px;}
+.pm-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  height:32px; padding:0 14px; border-radius:999px; cursor:pointer;
+  font-size:12px; font-weight:600; letter-spacing:.2px; color:#3a313f;
+  background:rgba(80,60,40,.07); border:1px solid rgba(80,60,40,.14);
+  transition:background .15s, transform .12s, filter .15s;
+  white-space:nowrap;
+}
+.pm-btn:hover{background:rgba(80,60,40,.13);}
+.pm-btn:active{transform:translateY(1px);}
+.pm-btn.primary{color:#fff7e8; background:linear-gradient(135deg,#2a2540,#15131f); border-color:transparent; box-shadow:0 8px 16px -10px rgba(20,16,40,.7);}
+.pm-btn.primary:hover{filter:brightness(1.18);}
+.pm-btn.sm{height:27px; padding:0 11px; font-size:11.5px;}
+.pm-btn:disabled{opacity:.45; cursor:default;}
+.pm-tip{margin:9px 0 0; font-size:11px; line-height:1.7; color:#8a8090;}
+.pm-tip b{color:#6b5a3c;}
+.pm-tip.warn{color:#9a5a08; background:rgba(255,238,200,.6); border:1px solid rgba(200,140,40,.35); border-radius:10px; padding:8px 10px;}
+.pm-tip.sm{font-size:10.5px; margin-top:8px;}
+.pm-tip code{font-family:Consolas,"Cascadia Code",monospace; font-size:10.5px; padding:1px 4px; border-radius:4px; background:rgba(80,60,40,.1);}
+
+.pm-near{margin-bottom:11px; padding-bottom:11px; border-bottom:1px dashed rgba(140,110,70,.28);}
+.pm-near-h{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px;}
+.pm-near-h b{font-size:12px; color:#3a313f;}
+.pm-near-list{display:flex; flex-direction:column; gap:6px; max-height:132px; overflow:auto;}
+.pm-near-empty{margin:0; font-size:11px; line-height:1.65; color:#9a8f84;}
+.pm-near-item{
+  display:flex; align-items:center; gap:8px; padding:7px 9px; border-radius:11px;
+  background:rgba(255,251,240,.85); border:1px solid rgba(160,120,60,.28);
+}
+.pm-near-tx{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; line-height:1.35;}
+.pm-near-tx b{font-size:12px; color:#241f2c; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pm-near-tx small{font-size:10.5px; color:#8a8090; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+
+/* ---------- 房间 ---------- */
+.pm-room{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:10px;}
+.pm-room-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+.pm-room-id{display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0;}
+.pm-room-id > b{font-family:var(--serif); font-size:16px; color:#1f1a26; letter-spacing:.4px; max-width:320px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pm-badge{
+  display:inline-flex; align-items:center; height:21px; padding:0 9px; border-radius:999px;
+  font-size:10.5px; font-weight:700; letter-spacing:.3px; color:#8a4a08; background:rgba(240,170,70,.22); border:1px solid rgba(200,130,40,.42);
+}
+.pm-net{
+  display:inline-flex; align-items:center; gap:5px; height:21px; padding:0 9px; border-radius:999px;
+  font-size:10.5px; font-weight:600; color:#1c6b3a; background:rgba(70,190,120,.15); border:1px solid rgba(60,170,100,.34);
+}
+.pm-net::before{content:""; width:6px; height:6px; border-radius:50%; background:#2fae6a;}
+.pm-net.off{color:#9a5a08; background:rgba(255,236,200,.7); border-color:rgba(200,140,40,.4);}
+.pm-net.off::before{background:#e0a23c; animation:pmBlink 1s infinite;}
+@keyframes pmBlink{50%{opacity:.25;}}
+.pm-me{font-size:11.5px; color:#6b6270;}
+.pm-me b{color:#241f2c;}
+.pm-room-acts{display:flex; gap:7px;}
+.pm-invite{
+  display:flex; align-items:center; gap:7px; flex-wrap:wrap;
+  padding:8px 10px; border-radius:12px; font-size:11.5px; color:#5d5563;
+  background:rgba(255,246,226,.85); border:1px dashed rgba(190,140,60,.5);
+}
+.pm-invite em{font-style:normal; color:#8a8090; font-size:10.5px;}
+.pm-addr{
+  font-family:Consolas,"Cascadia Code",monospace; font-size:11.5px; font-weight:700; color:#241f2c;
+  padding:3px 9px; border-radius:8px; cursor:pointer; background:rgba(80,60,40,.08); border:1px solid rgba(80,60,40,.16);
+}
+.pm-addr:hover{background:rgba(80,60,40,.16);}
+
+.pm-room-grid{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:292px 1fr; gap:12px;}
+.pm-side{min-height:0; overflow:auto; display:flex; flex-direction:column; gap:10px; padding-right:2px;}
+.pm-sec{padding:10px 11px 11px; border-radius:14px; background:rgba(255,255,255,.62); border:1px solid rgba(110,86,52,.16);}
+.pm-sec h4{margin:0 0 8px; display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; letter-spacing:.4px; color:#3a313f;}
+.pm-sec h4 b{display:inline-flex; align-items:center; justify-content:center; min-width:19px; height:19px; padding:0 5px; border-radius:999px; font-size:10.5px; background:rgba(80,60,40,.1); color:#5d5563;}
+.pm-empty{margin:3px 0 0; font-size:11px; line-height:1.65; color:#9a8f84;}
+.pm-members{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px;}
+.pm-member{display:flex; align-items:center; gap:6px; min-height:26px; padding:2px 4px; border-radius:8px; font-size:12px; color:#2b2733;}
+.pm-member.me{background:rgba(240,180,90,.14);}
+.pm-member b{font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:120px;}
+.pm-dot{flex:0 0 auto; width:7px; height:7px; border-radius:50%; background:#42c07a;}
+.pm-crown{font-style:normal; font-size:10px; font-weight:700; color:#8a4a08; background:rgba(240,170,70,.24); border-radius:999px; padding:1px 6px;}
+.pm-you{font-style:normal; font-size:10px; color:#6b6270; background:rgba(80,60,40,.09); border-radius:999px; padding:1px 6px;}
+.pm-kick{margin-left:auto; border:0; background:transparent; color:#a34a3a; font-size:10.5px; cursor:pointer; padding:2px 5px; border-radius:6px;}
+.pm-kick:hover{background:rgba(200,70,50,.12);}
+
+.pm-tables, .pm-files{display:flex; flex-direction:column; gap:5px; margin-top:8px;}
+.pm-table-item, .pm-file-item{display:flex; align-items:center; gap:7px; padding:6px 7px; border-radius:10px; background:rgba(255,251,240,.8); border:1px solid rgba(160,120,60,.22);}
+.pm-table-item.on{border-color:rgba(200,140,50,.6); background:rgba(255,242,214,.9);}
+.pm-table-tx, .pm-file-tx{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; line-height:1.3;}
+.pm-table-tx b, .pm-file-tx b{font-size:11.5px; font-weight:600; color:#241f2c; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pm-table-tx small, .pm-file-tx small{font-size:10px; color:#8a8090; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pm-chip{flex:0 0 auto; font-size:10px; font-weight:700; color:#8a4a08; background:rgba(240,170,70,.24); border-radius:999px; padding:2px 7px;}
+.pm-file-ico{flex:0 0 auto; font-size:15px; line-height:1;}
+
+.pm-chat{min-height:0; display:flex; flex-direction:column; border-radius:14px; overflow:hidden; background:rgba(255,253,248,.86); border:1px solid rgba(110,86,52,.18);}
+.pm-msgs{flex:1 1 auto; min-height:160px; overflow:auto; padding:12px 13px 6px; display:flex; flex-direction:column; gap:8px;}
+.pm-msg{max-width:86%; align-self:flex-start;}
+.pm-msg.me{align-self:flex-end;}
+.pm-msg-h{display:flex; align-items:center; gap:5px; margin-bottom:2px; font-size:10.5px; color:#8a8090;}
+.pm-msg.me .pm-msg-h{justify-content:flex-end;}
+.pm-msg-h b{font-weight:700; color:#6b5a3c;}
+.pm-msg-h time{font-variant-numeric:tabular-nums;}
+.pm-msg-b{
+  display:inline-block; padding:7px 10px; border-radius:12px 12px 12px 4px; font-size:12.5px; line-height:1.65; color:#2b2733;
+  background:#fff; border:1px solid rgba(110,86,52,.16); word-break:break-word; white-space:pre-wrap;
+}
+.pm-msg.me .pm-msg-b{background:linear-gradient(135deg,#2a2540,#1b1829); color:#f6f1e6; border-color:transparent; border-radius:12px 12px 4px 12px;}
+.pm-msg.sys{align-self:center; max-width:94%;}
+.pm-msg.sys span{display:inline-block; padding:3px 10px; border-radius:999px; font-size:10.5px; color:#8a8090; background:rgba(80,60,40,.06); text-align:center;}
+.pm-compose{flex:0 0 auto; display:flex; align-items:center; gap:7px; padding:8px 9px; border-top:1px solid rgba(110,86,52,.14); background:rgba(255,255,255,.7);}
+.pm-attach{
+  flex:0 0 auto; width:34px; height:34px; border-radius:10px; cursor:pointer; font-size:16px;
+  background:rgba(80,60,40,.07); border:1px solid rgba(80,60,40,.14);
+}
+.pm-attach:hover{background:rgba(80,60,40,.14);}
+.pm-compose input[type="text"]{
+  flex:1 1 auto; min-width:0; height:34px; padding:0 11px; border-radius:10px; font-size:12.5px; color:#241f2c;
+  background:#fffdf8; border:1px solid rgba(110,86,52,.24); outline:none;
+}
+.pm-compose input[type="text"]:focus{border-color:#c58a3c; box-shadow:0 0 0 3px rgba(210,150,70,.16);}
+.pm-compose .pm-btn{height:34px;}
+
+/* 轻提示 */
+.pm-toast{
+  position:fixed; left:50%; top:22px; transform:translate(-50%,-12px); z-index:180;
+  max-width:min(520px,88vw); padding:9px 16px; border-radius:999px;
+  font-size:12px; font-weight:600; color:#fff7e8; text-align:center;
+  background:rgba(22,20,34,.94); border:1px solid rgba(255,230,190,.25);
+  box-shadow:0 14px 34px -14px rgba(0,0,0,.7);
+  opacity:0; pointer-events:none; transition:opacity .18s, transform .18s;
+}
+.pm-toast.show{opacity:1; transform:translate(-50%,0);}
+
+/* ---------- 联机游戏全屏层 ---------- */
+.party-game{position:fixed; inset:0; z-index:106; display:flex; flex-direction:column; background:#080a12; color:#f3efe6;}
+.party-game[hidden]{display:none !important;}
+.pg-bar{
+  flex:0 0 auto; min-height:46px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:6px 12px 6px 14px; background:rgba(14,16,28,.97); border-bottom:1px solid rgba(255,220,160,.2);
+}
+.pg-l{display:flex; align-items:center; gap:9px; min-width:0; flex-wrap:wrap;}
+.pg-badge{
+  flex:0 0 auto; display:inline-flex; align-items:center; height:22px; padding:0 10px; border-radius:999px;
+  font-size:10.5px; font-weight:700; letter-spacing:.6px; color:#2a1c06;
+  background:linear-gradient(135deg,#b9a6ff,#8a6cff); color:#fff;
+}
+.pg-l b{font-size:13.5px; letter-spacing:.4px; color:#fff3dc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pg-l i{font-style:normal; font-size:11px; color:rgba(255,238,210,.56); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:46vw;}
+.pg-r{flex:0 0 auto; display:flex; align-items:center; gap:7px;}
+.pg-btn{
+  height:29px; padding:0 12px; border-radius:999px; cursor:pointer;
+  font-size:11.5px; font-weight:600; color:#ffe9c8;
+  background:rgba(255,235,200,.08); border:1px solid rgba(255,225,180,.28);
+  transition:background .15s;
+}
+.pg-btn:hover{background:rgba(255,235,200,.18);}
+.pg-btn.danger{color:#ffd0cc; border-color:rgba(255,140,130,.36);}
+.pg-btn.danger:hover{background:rgba(255,110,100,.2);}
+.pg-frame{flex:1 1 auto; width:100%; min-height:0; border:0; background:#0b0c14; display:block;}
+
+@media (max-width:820px){
+  .pm-cards{grid-template-columns:1fr;}
+  .pm-room-grid{grid-template-columns:1fr; grid-template-rows:auto minmax(200px,1fr);}
+  .pm-side{max-height:220px;}
+  .pm-msgs{min-height:120px;}
+}
+@media (max-width:560px){
+  .pm-row2{grid-template-columns:1fr;}
+  .pm-card{padding:18px 14px 14px;}
+  .pm-card h2{font-size:19px;}
+  .pg-l i{display:none;}
+}
+
+
+/* =========================================================
+   0.30 伙伴区搬进工作台（右侧停靠栏 #wbPartyDock）+ 手机扫码 + 文件拖给 AI
+   ========================================================= */
+.wb-party{
+  position:relative; z-index:2; flex:0 0 clamp(400px, 34vw, 580px); width:clamp(400px, 34vw, 580px); max-width:54%;
+  display:flex; flex-direction:column; min-height:0; overflow:hidden;
+  color:#241f2c; background:#f7f1e4; border-left:1px solid rgba(60,45,30,.14);
+  box-shadow:-22px 0 46px -34px rgba(0,0,0,.65);
+}
+.wb-party[hidden]{display:none !important;}
+.wb-party-head{
+  flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:9px 10px 9px 14px; background:#f2ead9; border-bottom:1px solid rgba(110,86,52,.16);
+}
+.wb-party-t{min-width:0; display:flex; align-items:baseline; gap:8px;}
+.wb-party-t b{flex:0 0 auto; font-size:13.5px; font-weight:800; letter-spacing:.4px; color:#1f1a26;}
+.wb-party-t i{font-style:normal; font-size:11px; color:#8a7a62; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.wb-party-x{
+  flex:0 0 auto; width:28px; height:28px; border-radius:50%; border:0; cursor:pointer;
+  font-size:17px; line-height:1; color:#6b5a3c; background:rgba(80,60,40,.07);
+}
+.wb-party-x:hover{background:rgba(80,60,40,.16); color:#1f1a26;}
+.wb-party-body{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden;}
+.pm-dock-inner{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden;}
+.wb-party .pm-lead{padding:0 14px; margin:10px 0 10px; font-size:12px;}
+.wb-party .pm-cards{padding:0 12px 12px; grid-template-columns:1fr; gap:10px; overflow:auto;}
+
+/* 房间：窄栏里改成上下结构（上：房间文件 / 游戏 / 伙伴；下：聊天） */
+.wb-party .pm-room{padding:10px 12px 12px; gap:8px;}
+.wb-party .pm-room-id > b{max-width:220px;}
+.wb-party .pm-room-grid{grid-template-columns:1fr; grid-template-rows:minmax(0,auto) minmax(190px,1fr); gap:8px;}
+.wb-party .pm-side{overflow:auto; max-height:46vh; gap:8px; padding-right:2px;}
+.wb-party .pm-sec{padding:9px 10px 10px; border-radius:13px;}
+.wb-party .pm-chat{min-height:190px;}
+.wb-party .pm-msgs{min-height:110px; padding:10px 11px 6px;}
+.wb-party .pm-msg{max-width:92%;}
+.wb-party .pm-compose{padding:7px 8px;}
+
+/* 手机扫码传文件卡片 */
+.pm-phone{
+  flex:0 0 auto; display:flex; align-items:center; gap:12px; padding:10px 11px; border-radius:14px;
+  background:rgba(255,255,255,.78); border:1px solid rgba(110,86,52,.2); box-shadow:0 8px 16px -16px rgba(60,40,20,.55);
+}
+.pm-phone[hidden]{display:none !important;}
+.pm-phone-qr{
+  flex:0 0 auto; width:116px; height:116px; padding:5px; border-radius:12px; background:#fff;
+  border:1px solid rgba(110,86,52,.18); display:flex; align-items:center; justify-content:center; overflow:hidden;
+  font-size:44px;
+}
+.pm-phone-qr svg{display:block; width:100%; height:100%;}
+.pm-phone-tx{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px;}
+.pm-phone-tx b{font-size:13px; color:#1f1a26;}
+.pm-phone-tx span{font-size:11px; line-height:1.6; color:#6b6270;}
+.pm-phone-tx em{font-style:normal; font-size:10.5px; line-height:1.5; color:#8a8090;}
+.pm-phone-tx em.pm-phone-warn{color:#a35b00;}
+.pm-phone-url{
+  font-family:Consolas,"Cascadia Code",monospace; font-size:10.5px; line-height:1.45; color:#3a313f;
+  background:rgba(80,60,40,.07); border-radius:7px; padding:3px 7px; word-break:break-all;
+}
+.pm-phone-acts{display:flex; flex-wrap:wrap; gap:5px; margin-top:4px;}
+
+/* 房间文件：点一下预览；按住拖动交给 AI */
+.pm-file-item{cursor:pointer; user-select:none; transition:background .14s, border-color .14s, box-shadow .14s;}
+.pm-file-item:hover{background:#fff; border-color:rgba(197,138,60,.55); box-shadow:0 4px 12px -8px rgba(90,60,20,.5);}
+.pm-file-item:active{cursor:grabbing;}
+.pm-file-item.dragging{opacity:.55; border-style:dashed;}
+.pm-file-grip{flex:0 0 auto; margin-right:-3px; font-size:11px; letter-spacing:-2px; color:#a89a86; cursor:grab;}
+.pm-file-item .pm-btn.sm{height:25px; padding:0 8px; font-size:11px;}
+.pm-toai{color:#2b3a6b; background:rgba(91,140,255,.13); border-color:rgba(91,140,255,.38);}
+.pm-toai:hover{background:rgba(91,140,255,.24);}
+
+.wb-head-actions .pill.on{background:rgba(240,170,70,.22); border-color:rgba(200,140,50,.55); color:#ffe6bf;}
+
+/* 草稿附件 / 已发消息里的工作区引用附件 */
+.wb-att.wb-att-file > span{font-size:13px;}
+.msg .att-chip.att-ref{
+  display:inline-block; max-width:100%; padding:4px 9px; border-radius:8px; font-size:11px;
+  color:rgba(243,239,230,.82); background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.14);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+html[data-theme="light"] .msg .att-chip.att-ref{color:rgba(36,31,28,.8); background:rgba(60,45,30,.06); border-color:rgba(60,45,30,.12);}
+
+@media (max-width:1180px){
+  .wb-party{flex-basis:400px; width:400px; max-width:54%;}
+  .pm-phone-qr{width:108px; height:108px;}
+}
+@media (max-width:900px){
+  .wb-party{position:fixed; top:0; right:0; bottom:0; width:min(520px,100vw); max-width:none; z-index:135; box-shadow:-26px 0 64px -22px rgba(0,0,0,.65);}
+  .wb-party .pm-side{max-height:none;}
+  .wb-party .pm-room-grid{display:flex; flex-direction:column;}
+  .wb-party .pm-chat{min-height:220px;}
+}
+
+/* ---------- 0.30.1 房间文件预览层（z-index 高于停靠栏 135，低于 toast 180） ---------- */
+.pm-view{
+  position:fixed; inset:0; z-index:170; display:flex; align-items:center; justify-content:center; padding:24px;
+  background:rgba(18,14,24,.64); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
+}
+.pm-view[hidden]{display:none !important;}
+.pm-view-box{
+  width:min(940px,100%); max-height:90vh; display:flex; flex-direction:column; overflow:hidden;
+  border-radius:18px; background:#fffaf0; border:1px solid rgba(110,86,52,.24);
+  box-shadow:0 34px 90px -30px rgba(16,10,6,.68);
+  animation:pmViewIn .16s ease-out;
+}
+@keyframes pmViewIn{from{opacity:0; transform:translateY(8px) scale(.985);} to{opacity:1; transform:none;}}
+.pm-view-head{
+  flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:11px 14px;
+  border-bottom:1px solid rgba(110,86,52,.14); background:rgba(255,255,255,.62);
+}
+.pm-view-tx{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; line-height:1.35;}
+.pm-view-tx b{font-size:13.5px; font-weight:600; color:#241f2c; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pm-view-tx small{font-size:10.5px; color:#8a8090; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pm-view-acts{flex:0 0 auto; display:flex; gap:6px;}
+.pm-view-acts .pm-btn.sm{height:27px; padding:0 9px; font-size:11px;}
+.pm-view-body{
+  flex:1 1 auto; min-height:180px; overflow:auto; display:flex; align-items:center; justify-content:center; padding:14px;
+  background:repeating-conic-gradient(rgba(160,140,110,.07) 0 25%, transparent 0 50%) 0 0/18px 18px;
+}
+.pm-view-img{max-width:100%; max-height:66vh; object-fit:contain; border-radius:10px; background:#fff; box-shadow:0 16px 40px -22px rgba(30,20,10,.55);}
+.pm-view-video{max-width:100%; max-height:66vh; border-radius:10px; background:#000;}
+.pm-view-audio{width:min(460px,90%);}
+.pm-view-pdf{width:100%; height:68vh; border:0; border-radius:10px; background:#fff;}
+.pm-view-text{
+  margin:0; align-self:stretch; width:100%; max-height:66vh; overflow:auto; padding:12px 14px;
+  border-radius:10px; background:#fffdf8; border:1px solid rgba(110,86,52,.16);
+  font:12px/1.65 Consolas,Monaco,"Courier New",monospace; color:#2a2530;
+  white-space:pre-wrap; word-break:break-word; user-select:text;
+}
+.pm-view-wait{padding:38px 20px; font-size:12.5px; line-height:1.7; color:#6b6270; text-align:center;}
+.pm-view-foot{
+  flex:0 0 auto; padding:8px 14px 10px; font-size:11px; line-height:1.5; color:#8a8090; text-align:center;
+  border-top:1px solid rgba(110,86,52,.1); background:rgba(255,255,255,.5);
+}
+.pm-view-foot:empty{display:none;}
+@media (max-width:560px){
+  .pm-view{padding:10px;}
+  .pm-view-box{max-height:94vh;}
+  .pm-view-head{flex-wrap:wrap;}
+  .pm-view-acts{width:100%; justify-content:flex-end;}
+}
